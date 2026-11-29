@@ -49,6 +49,25 @@ activará **Pay-as-you-go** con Gemini Flash / Flash-Lite (coste estimado < 0,00
 protegido con el límite diario por usuario en el servidor y un tope/alerta mensual en Google Cloud
 Billing.
 
+**Dibujo y texto obligatorios + revelado progresivo del trazo.** Para enviar una foto a analizar es
+obligatorio marcar al menos un trazo sobre lo que se ve y escribir qué es (justifica la forma y da
+sentido a la mecánica). Al ver una foto guardada (en «Mi colección» y, más adelante, al validar
+fotos de la comunidad), primero se muestra la foto limpia sin el dibujo para dar la oportunidad de
+descubrir la forma por uno mismo, con un botón para revelar el dibujo del autor.
+
+**Tope global diario además del límite por usuario.** Junto al límite de 10 análisis/día por
+usuario, la Edge Function aplicará un techo global diario configurable (por defecto 200 análisis/día
+entre todos) para evitar sorpresas si hay un pico de visitas al compartir el portfolio en LinkedIn.
+
+**Aviso breve de privacidad (UE/España).** Se mostrará una nota breve y clara en login/subida
+explicando que no se guardan GPS ni metadatos EXIF y que la foto se envía al proveedor de IA solo
+para analizarla.
+
+**Pruebas de cámara en móvil por túnel HTTPS temporal.** En el hito 2 se usará un túnel HTTPS
+temporal (Cloudflare quick tunnel) cuando toque probar la cámara real desde el móvil, ya que los
+navegadores bloquean la cámara fuera de `localhost` sin HTTPS. El hosting definitivo del frontend
+se decidirá en el hito 6.
+
 ## Dependencias previstas (aprobadas por Iñigo, aún sin instalar)
 
 | Paquete                 | Para qué                          | Hito |
