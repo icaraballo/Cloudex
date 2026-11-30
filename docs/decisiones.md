@@ -68,13 +68,25 @@ temporal (Cloudflare quick tunnel) cuando toque probar la cámara real desde el 
 navegadores bloquean la cámara fuera de `localhost` sin HTTPS. El hosting definitivo del frontend
 se decidirá en el hito 6.
 
-## Dependencias previstas (aprobadas por Iñigo, aún sin instalar)
+## 30-11-2026 · Hito 2 y hosting estático
 
-| Paquete                 | Para qué                          | Hito |
-| ----------------------- | --------------------------------- | ---- |
-| `@supabase/supabase-js` | Hablar con Supabase               | 4    |
-| `zod`                   | Validar la respuesta de la IA     | 3    |
-| `react-router`          | Navegar entre las cinco pantallas | 2    |
+**Cloudflare Pages elegido para el frontend (junto a Supabase como backend).** Cloudflare Pages
+aloja la web estática gratis (también con repos privados, tráfico ilimitado y soporte SPA para
+React Router sin 404 al recargar), mientras que Supabase se queda como backend compartido (esquema
+`cloudex` para Cloudex y otros esquemas futuros para rankings de juegos).
+
+**Botón «Cerrar trazo» (activado por defecto) en el editor.** Al soltar el dedo, el trazo se
+cierra automáticamente cuando el botón está activo (ideal para contornos), pero el usuario puede
+desactivarlo para dibujar detalles abiertos (sonrisas, ojos, líneas). Cada trazo guarda
+`cerrado: boolean` junto a las coordenadas normalizadas `0..1`.
+
+## Dependencias (aprobadas por Iñigo)
+
+| Paquete                 | Para qué                          | Hito | Estado     |
+| ----------------------- | --------------------------------- | ---- | ---------- |
+| `react-router`          | Navegar entre las cinco pantallas | 2    | Instalada  |
+| `zod`                   | Validar la respuesta de la IA     | 3    | Pendiente  |
+| `@supabase/supabase-js` | Hablar con Supabase               | 4    | Pendiente  |
 
 Nada de librerías de dibujo ni de interfaz: el editor va con `<canvas>` propio. `exifr` queda
 descartada: ya no se lee ningún dato de la foto.
