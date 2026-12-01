@@ -5,5 +5,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   // host: true deja abrir la web desde el móvil por la red local (ver README)
-  server: { host: true },
+  // allowedHosts permite probar con túnel temporal de Cloudflare (HTTPS para cámara)
+  server: { host: true, allowedHosts: ['.trycloudflare.com'] },
 })
