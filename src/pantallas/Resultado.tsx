@@ -17,6 +17,8 @@ export interface SesionAnalisis {
   ubicacionTexto: string
   momentoDia: MomentoDia | ''
   resultado: ResultadoAnalisis
+  fotoId: string | null
+  restantesHoy: number | null
 }
 
 interface ResultadoProps {
@@ -33,8 +35,16 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
     return <Navigate to="/" replace />
   }
 
-  const { foto, dibujo, textoForma, ubicacionTexto, momentoDia, resultado } =
-    sesion
+  const {
+    foto,
+    dibujo,
+    textoForma,
+    ubicacionTexto,
+    momentoDia,
+    resultado,
+    fotoId,
+    restantesHoy,
+  } = sesion
   const { respuesta } = resultado
 
   function manejarOtraFoto() {
@@ -191,21 +201,33 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
       )}
 
       <p className="meta-proveedor">
-        Análisis generado con <code>{resultado.proveedor}</code> (
-        <code>{resultado.modelo}</code>)
+        {fotoId ? 'Guardada en tu colección · ' : ''}
+        {restantesHoy !== null
+          ? `Te quedan ${restantesHoy} ${restantesHoy === 1 ? 'análisis' : 'análisis'} hoy · `
+          : ''}
+        <code>{resultado.proveedor}</code> (<code>{resultado.modelo}</code>)
       </p>
 
       <div className="acciones-resultado">
+        {fotoId && (
+          <button
+            type="button"
+            className="btn-primario"
+            onClick={() => navegar('/coleccion')}
+          >
+            Ver mi colección
+          </button>
+        )}
         <button
           type="button"
-          className="btn-primario"
+          className={fotoId ? 'btn-secundario' : 'btn-primario'}
           onClick={manejarOtraFoto}
         >
           Analizar otra nube
         </button>
         <button
           type="button"
-          className="btn-secundario"
+          className="btn-texto"
           onClick={manejarVolverEditor}
         >
           Volver al editor

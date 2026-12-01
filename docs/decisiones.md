@@ -80,13 +80,30 @@ cierra automáticamente cuando el botón está activo (ideal para contornos), pe
 desactivarlo para dibujar detalles abiertos (sonrisas, ojos, líneas). Cada trazo guarda
 `cerrado: boolean` junto a las coordenadas normalizadas `0..1`.
 
+## 1-12-2026 · Hitos 3 y 4
+
+**Supabase Cloud directo desde el hito 4 (en lugar de Docker local).** Para probar en remoto desde
+el móvil, Docker local habría exigido mantener dos túneles simultáneos (Vite + Supabase) además del
+consumo de RAM de Docker Desktop. Se creó un proyecto propio `Cloudex` en Supabase Cloud (`eu-west-1`,
+esquema `cloudex` aislado por si se comparte en el futuro), manteniendo todas las migraciones SQL
+(`supabase/migrations/`) y Edge Functions (`supabase/functions/`) versionadas en el repositorio.
+
+**Login con Google OAuth + enlace mágico por correo.** Google OAuth (configurado bajo la cuenta de
+desarrollador `.apps`) es la entrada principal en 1 clic; el enlace por correo cubre a usuarios sin
+cuenta de Google sin gestionar contraseñas.
+
+**Contador de cupo diario visible desde la pantalla principal.** Además de aplicar el límite en el
+servidor (`consumir_cupo`: 10/día usuario y 200/día global), se expone una RPC de solo lectura
+(`obtener_cupo_hoy`) para mostrar `X/10 hoy` junto a «Mi colección» sin abrir acceso directo a la
+tabla `uso_diario`.
+
 ## Dependencias (aprobadas por Iñigo)
 
-| Paquete                 | Para qué                          | Hito | Estado     |
-| ----------------------- | --------------------------------- | ---- | ---------- |
-| `react-router`          | Navegar entre las cinco pantallas | 2    | Instalada  |
-| `zod`                   | Validar la respuesta de la IA     | 3    | Pendiente  |
-| `@supabase/supabase-js` | Hablar con Supabase               | 4    | Pendiente  |
+| Paquete                 | Para qué                          | Hito | Estado    |
+| ----------------------- | --------------------------------- | ---- | --------- |
+| `react-router`          | Navegar entre las cinco pantallas | 2    | Instalada |
+| `zod`                   | Validar la respuesta de la IA     | 3    | Instalada |
+| `@supabase/supabase-js` | Hablar con Supabase               | 4    | Instalada |
 
 Nada de librerías de dibujo ni de interfaz: el editor va con `<canvas>` propio. `exifr` queda
 descartada: ya no se lee ningún dato de la foto.

@@ -1,6 +1,8 @@
-import { useRef, useState, type ChangeEvent } from 'react'
-import { useNavigate } from 'react-router'
-import { LEMA_APP, NOMBRE_APP } from '../config/app'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { LEMA_APP, LIMITE_DIARIO_POR_DEFECTO, NOMBRE_APP } from '../config/app'
+import { useAuth } from '../lib/authContext'
+import { obtenerCupoHoy, type CupoHoy } from '../lib/coleccion'
 import { recodificarFotoSinExif, type FotoProcesada } from '../lib/imagen'
 
 interface NuevaFotoProps {
@@ -9,11 +11,25 @@ interface NuevaFotoProps {
 
 export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
   const navegar = useNavigate()
+  const { cerrarSesion } = useAuth()
   const inputCamaraRef = useRef<HTMLInputElement | null>(null)
   const inputGaleriaRef = useRef<HTMLInputElement | null>(null)
 
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [cupo, setCupo] = useState<CupoHoy | null>(null)
+
+  useEffect(() => {
+    let activo = true
+    obtenerCupoHoy(LIMITE_DIARIO_POR_DEFECTO)
+      .then((res) => {
+        if (activo) setCupo(res)
+      })
+      .catch(() => {})
+    return () => {
+      activo = false
+    }
+  }, [])
 
   async function manejarArchivo(e: ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0]
@@ -41,6 +57,31 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
 
   return (
     <main className="pantalla-nueva">
+      <nav className="barra-superior" aria-label="Navegación principal">
+        <div className="nav-izquierda">
+          <Link to="/coleccion" className="btn-chip enlace-chip">
+            Mi colección
+          </Link>
+          {cupo && (
+            <span
+              className={`insignia-cupo${cupo.restantes === 0 ? ' agotado' : ''}`}
+              title={`Te quedan ${cupo.restantes} de ${cupo.limite} análisis hoy`}
+            >
+              {cupo.restantes}/{cupo.limite} hoy
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          className="btn-texto"
+          onClick={() => {
+            void cerrarSesion().then(() => navegar('/login', { replace: true }))
+          }}
+        >
+          Salir
+        </button>
+      </nav>
+
       <header className="cabecera-marca">
         <h1>{NOMBRE_APP}</h1>
         <p className="lema">{LEMA_APP}</p>

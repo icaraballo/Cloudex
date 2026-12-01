@@ -1,0 +1,334 @@
+import {
+  esquemaRespuestaIA,
+  type CategoriaForma,
+  type ProveedorIAId,
+  type ResultadoAnalisis,
+  type TipoNube,
+} from './analisis'
+import { obtenerSupabase } from './supabase'
+import { type Dibujo, type MomentoDia } from './trazo'
+
+export interface EntradaEnvioAnalizar {
+  fotoLimpia: Blob
+  fotoConTrazo: Blob
+  dibujo: Dibujo
+  textoForma: string
+  ubicacionTexto?: string
+  momentoDia?: MomentoDia | ''
+}
+
+export interface RespuestaFuncionAnalizar {
+  resultado: ResultadoAnalisis
+  fotoId: string | null
+  restantesHoy: number | null
+}
+
+/**
+ * Envía la foto limpia, la versión con trazo y el formulario a la Edge Function `analizar`.
+ * La función valida la sesión, aplica el límite diario, llama al proveedor de IA
+ * y guarda foto + análisis en Supabase si es cielo.
+ */
+export async function analizarEnServidor(
+  entrada: EntradaEnvioAnalizar,
+): Promise<RespuestaFuncionAnalizar> {
+  const supabase = obtenerSupabase()
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+
+  if (!session?.access_token) {
+    throw new Error('Debes iniciar sesión para analizar una nube.')
+  }
+
+  const formData = new FormData()
+  formData.append('foto_limpia', entrada.fotoLimpia, 'foto_limpia.jpg')
+  formData.append('foto_con_trazo', entrada.fotoConTrazo, 'foto_con_trazo.jpg')
+  formData.append('trazo', JSON.stringify(entrada.dibujo))
+  formData.append('texto_forma', entrada.textoForma)
+  if (entrada.ubicacionTexto) {
+    formData.append('ubicacion_texto', entrada.ubicacionTexto)
+  }
+  if (entrada.momentoDia) {
+    formData.append('momento_dia', entrada.momentoDia)
+  }
+
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+
+  const respuestaHttp = await fetch(`${supabaseUrl}/functions/v1/analizar`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: supabaseAnonKey,
+    },
+    body: formData,
+  })
+
+  const cuerpo = (await respuestaHttp.json().catch(() => null)) as {
+    error?: string
+    resultado?: ResultadoAnalisis
+    foto_id?: string | null
+    restantes_hoy?: number
+  } | null
+
+  if (!respuestaHttp.ok || !cuerpo?.resultado) {
+    throw new Error(
+      cuerpo?.error ||
+        'No pudimos completar el análisis en el servidor. Inténtalo de nuevo.',
+    )
+  }
+
+  // Validación defensiva también en cliente con el mismo esquema zod
+  const validacion = esquemaRespuestaIA.safeParse(cuerpo.resultado.respuesta)
+  if (!validacion.success) {
+    throw new Error('La respuesta del servidor no tiene el formato esperado.')
+  }
+
+  return {
+    resultado: {
+      ...cuerpo.resultado,
+      respuesta: validacion.data,
+    },
+    fotoId: cuerpo.foto_id ?? null,
+    restantesHoy:
+      typeof cuerpo.restantes_hoy === 'number' ? cuerpo.restantes_hoy : null,
+  }
+}
+
+export interface AnalisisGuardado {
+  id: string
+  proveedor: ProveedorIAId
+  modelo: string
+  tipoNube: TipoNube
+  confianzaNube: number
+  rasgosEspeciales: string[]
+  comentarioNube: string
+  categoriaForma: CategoriaForma
+  notaForma: number
+  comentarioForma: string
+  creadoEn: string
+}
+
+export interface FotoGuardada {
+  id: string
+  rutaStorage: string
+  urlFirmada: string | null
+  trazo: Dibujo
+  textoForma: string
+  ubicacionTexto: string | null
+  momentoDia: MomentoDia | null
+  creadaEn: string
+  analisis: AnalisisGuardado | null
+}
+
+interface FilaFotoBD {
+  id: string
+  ruta_storage: string
+  trazo: Dibujo
+  texto_forma: string
+  ubicacion_texto: string | null
+  momento_dia: MomentoDia | null
+  creada_en: string
+  analisis: Array<{
+    id: string
+    proveedor: ProveedorIAId
+    modelo: string
+    tipo_nube: TipoNube
+    confianza_nube: number
+    rasgos_especiales: string[]
+    comentario_nube: string
+    categoria_forma: CategoriaForma
+    nota_forma: number
+    comentario_forma: string
+    es_vigente: boolean
+    creado_en: string
+  }>
+}
+
+function mapearFoto(fila: FilaFotoBD, urlFirmada: string | null): FotoGuardada {
+  const vigente =
+    fila.analisis?.find((a) => a.es_vigente) ?? fila.analisis?.[0] ?? null
+
+  return {
+    id: fila.id,
+    rutaStorage: fila.ruta_storage,
+    urlFirmada,
+    trazo: fila.trazo,
+    textoForma: fila.texto_forma,
+    ubicacionTexto: fila.ubicacion_texto,
+    momentoDia: fila.momento_dia,
+    creadaEn: fila.creada_en,
+    analisis: vigente
+      ? {
+          id: vigente.id,
+          proveedor: vigente.proveedor,
+          modelo: vigente.modelo,
+          tipoNube: vigente.tipo_nube,
+          confianzaNube: vigente.confianza_nube,
+          rasgosEspeciales: vigente.rasgos_especiales ?? [],
+          comentarioNube: vigente.comentario_nube,
+          categoriaForma: vigente.categoria_forma,
+          notaForma: vigente.nota_forma,
+          comentarioForma: vigente.comentario_forma,
+          creadoEn: vigente.creado_en,
+        }
+      : null,
+  }
+}
+
+const SEGUNDOS_URL_FIRMADA = 3600
+
+export async function listarMiColeccion(): Promise<FotoGuardada[]> {
+  const supabase = obtenerSupabase()
+  const { data, error } = await supabase
+    .schema('cloudex')
+    .from('fotos')
+    .select(
+      `
+      id,
+      ruta_storage,
+      trazo,
+      texto_forma,
+      ubicacion_texto,
+      momento_dia,
+      creada_en,
+      analisis (
+        id,
+        proveedor,
+        modelo,
+        tipo_nube,
+        confianza_nube,
+        rasgos_especiales,
+        comentario_nube,
+        categoria_forma,
+        nota_forma,
+        comentario_forma,
+        es_vigente,
+        creado_en
+      )
+    `,
+    )
+    .order('creada_en', { ascending: false })
+
+  if (error) {
+    throw new Error('No pudimos cargar tu colección de nubes.')
+  }
+
+  const filas = (data ?? []) as unknown as FilaFotoBD[]
+  if (filas.length === 0) return []
+
+  const rutas = filas.map((f) => f.ruta_storage)
+  const { data: firmadas } = await supabase.storage
+    .from('fotos')
+    .createSignedUrls(rutas, SEGUNDOS_URL_FIRMADA)
+
+  const mapaUrls = new Map<string, string>()
+  for (const item of firmadas ?? []) {
+    if (item.path && item.signedUrl) {
+      mapaUrls.set(item.path, item.signedUrl)
+    }
+  }
+
+  return filas.map((fila) =>
+    mapearFoto(fila, mapaUrls.get(fila.ruta_storage) ?? null),
+  )
+}
+
+export async function obtenerDetalleFoto(
+  id: string,
+): Promise<FotoGuardada | null> {
+  const supabase = obtenerSupabase()
+  const { data, error } = await supabase
+    .schema('cloudex')
+    .from('fotos')
+    .select(
+      `
+      id,
+      ruta_storage,
+      trazo,
+      texto_forma,
+      ubicacion_texto,
+      momento_dia,
+      creada_en,
+      analisis (
+        id,
+        proveedor,
+        modelo,
+        tipo_nube,
+        confianza_nube,
+        rasgos_especiales,
+        comentario_nube,
+        categoria_forma,
+        nota_forma,
+        comentario_forma,
+        es_vigente,
+        creado_en
+      )
+    `,
+    )
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error('No pudimos cargar esta foto.')
+  }
+  if (!data) return null
+
+  const fila = data as unknown as FilaFotoBD
+  const { data: firmada } = await supabase.storage
+    .from('fotos')
+    .createSignedUrl(fila.ruta_storage, SEGUNDOS_URL_FIRMADA)
+
+  return mapearFoto(fila, firmada?.signedUrl ?? null)
+}
+
+export async function eliminarFotoGuardada(
+  id: string,
+  rutaStorage: string,
+): Promise<void> {
+  const supabase = obtenerSupabase()
+
+  const { error } = await supabase
+    .schema('cloudex')
+    .from('fotos')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    throw new Error('No se pudo borrar la foto.')
+  }
+
+  // Limpiar también el archivo en Storage (si falla no bloquea el borrado lógico)
+  await supabase.storage.from('fotos').remove([rutaStorage])
+}
+
+export interface CupoHoy {
+  usados: number
+  limite: number
+  restantes: number
+}
+
+export async function obtenerCupoHoy(
+  limiteDefecto = 10,
+): Promise<CupoHoy | null> {
+  const supabase = obtenerSupabase()
+  const { data, error } = await supabase
+    .schema('cloudex')
+    .rpc('obtener_cupo_hoy', { p_limite_usuario: limiteDefecto })
+
+  if (error || !data) return null
+
+  const cupo = data as Partial<CupoHoy>
+  if (
+    typeof cupo.usados !== 'number' ||
+    typeof cupo.limite !== 'number' ||
+    typeof cupo.restantes !== 'number'
+  ) {
+    return null
+  }
+  return {
+    usados: cupo.usados,
+    limite: cupo.limite,
+    restantes: cupo.restantes,
+  }
+}

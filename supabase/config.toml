@@ -1,0 +1,11 @@
+project_id = "cloudex"
+
+[api]
+enabled = true
+schemas = ["public", "cloudex", "graphql_public"]
+extra_search_path = ["public", "cloudex"]
+max_rows = 1000
+
+[functions.analizar]
+# La propia función valida la sesión del usuario con `supabase.auth.getUser()`
+verify_jwt = false

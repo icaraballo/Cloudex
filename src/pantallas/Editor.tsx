@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import LienzoDibujo from '../componentes/LienzoDibujo'
-import { analizarFoto } from '../lib/ia'
+import { analizarEnServidor } from '../lib/coleccion'
 import { generarFotoConTrazo, type FotoProcesada } from '../lib/imagen'
 import {
   COLOR_TRAZO_DEFECTO,
@@ -76,8 +76,10 @@ export default function Editor({
       URL.revokeObjectURL(fotoConTrazo.url)
 
       const ubicacionLimpia = ubicacionTexto.trim()
-      const resultado = await analizarFoto({
-        imagenConTrazo: fotoConTrazo.blob,
+      const { resultado, fotoId, restantesHoy } = await analizarEnServidor({
+        fotoLimpia: foto.blob,
+        fotoConTrazo: fotoConTrazo.blob,
+        dibujo,
         textoForma: textoLimpio,
         ubicacionTexto: ubicacionLimpia || undefined,
         momentoDia,
@@ -90,6 +92,8 @@ export default function Editor({
         ubicacionTexto: ubicacionLimpia,
         momentoDia,
         resultado,
+        fotoId,
+        restantesHoy,
       })
       navegar('/resultado')
     } catch (err) {

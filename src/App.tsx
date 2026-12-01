@@ -1,11 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { useAuth } from './lib/authContext'
 import { type FotoProcesada } from './lib/imagen'
+import Coleccion from './pantallas/Coleccion'
+import DetalleFoto from './pantallas/DetalleFoto'
 import Editor from './pantallas/Editor'
+import Login from './pantallas/Login'
 import NuevaFoto from './pantallas/NuevaFoto'
 import Resultado, { type SesionAnalisis } from './pantallas/Resultado'
 
+function RutaProtegida({ children }: { children: ReactNode }) {
+  const { usuario, cargando } = useAuth()
+  if (cargando) {
+    return (
+      <main className="pantalla-nueva">
+        <p className="estado-centrado">Cargando sesión…</p>
+      </main>
+    )
+  }
+  if (!usuario) {
+    return <Navigate to="/login" replace />
+  }
+  return <>{children}</>
+}
+
 export default function App() {
+  const { usuario, cargando } = useAuth()
   const [fotoActiva, setFotoActiva] = useState<FotoProcesada | null>(null)
   const [sesionAnalisis, setSesionAnalisis] = useState<SesionAnalisis | null>(
     null,
@@ -41,21 +61,65 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<NuevaFoto onFotoLista={manejarFotoLista} />} />
+      <Route
+        path="/login"
+        element={
+          cargando ? (
+            <main className="pantalla-nueva">
+              <p className="estado-centrado">Cargando sesión…</p>
+            </main>
+          ) : usuario ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Login />
+          )
+        }
+      />
+      <Route
+        path="/"
+        element={
+          <RutaProtegida>
+            <NuevaFoto onFotoLista={manejarFotoLista} />
+          </RutaProtegida>
+        }
+      />
       <Route
         path="/editor"
         element={
-          <Editor
-            foto={fotoActiva}
-            onLimpiarFoto={manejarLimpiarFoto}
-            onAnalisisListo={setSesionAnalisis}
-          />
+          <RutaProtegida>
+            <Editor
+              foto={fotoActiva}
+              onLimpiarFoto={manejarLimpiarFoto}
+              onAnalisisListo={setSesionAnalisis}
+            />
+          </RutaProtegida>
         }
       />
       <Route
         path="/resultado"
         element={
-          <Resultado sesion={sesionAnalisis} onNuevaFoto={manejarLimpiarFoto} />
+          <RutaProtegida>
+            <Resultado
+              sesion={sesionAnalisis}
+              onNuevaFoto={manejarLimpiarFoto}
+            />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/coleccion"
+        element={
+          <RutaProtegida>
+            <Coleccion />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/coleccion/:id"
+        element={
+          <RutaProtegida>
+            <DetalleFoto />
+          </RutaProtegida>
         }
       />
       <Route path="*" element={<Navigate to="/" replace />} />

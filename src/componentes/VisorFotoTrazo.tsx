@@ -1,9 +1,14 @@
-import { useEffect, useRef } from 'react'
-import { type FotoProcesada } from '../lib/imagen'
+import { useEffect, useRef, useState } from 'react'
 import { pintarTrazos, type Dibujo } from '../lib/trazo'
 
+export interface ImagenVisor {
+  url: string
+  ancho?: number
+  alto?: number
+}
+
 interface VisorFotoTrazoProps {
-  foto: FotoProcesada
+  foto: ImagenVisor
   dibujo: Dibujo
   mostrarDibujo: boolean
   alt: string
@@ -20,10 +25,19 @@ export default function VisorFotoTrazo({
   alt,
 }: VisorFotoTrazoProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const [dimensiones, setDimensiones] = useState<{
+    ancho: number
+    alto: number
+  } | null>(
+    foto.ancho && foto.alto ? { ancho: foto.ancho, alto: foto.alto } : null,
+  )
+
+  const ancho = foto.ancho ?? dimensiones?.ancho ?? 0
+  const alto = foto.alto ?? dimensiones?.alto ?? 0
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || ancho === 0 || alto === 0) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
@@ -31,27 +45,44 @@ export default function VisorFotoTrazo({
     if (mostrarDibujo) {
       pintarTrazos(ctx, canvas.width, canvas.height, dibujo.trazos)
     }
-  }, [dibujo, mostrarDibujo, foto.ancho, foto.alto])
+  }, [dibujo, mostrarDibujo, ancho, alto])
 
   return (
     <div className="lienzo-marco">
       <div
         className="lienzo-contenedor"
-        style={{ aspectRatio: `${foto.ancho} / ${foto.alto}` }}
+        style={
+          ancho > 0 && alto > 0
+            ? { aspectRatio: `${ancho} / ${alto}` }
+            : undefined
+        }
       >
         <img
           src={foto.url}
           alt={alt}
           className="lienzo-foto"
           draggable={false}
+          onLoad={(e) => {
+            if (!foto.ancho || !foto.alto) {
+              const img = e.currentTarget
+              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                setDimensiones({
+                  ancho: img.naturalWidth,
+                  alto: img.naturalHeight,
+                })
+              }
+            }
+          }}
         />
-        <canvas
-          ref={canvasRef}
-          width={foto.ancho}
-          height={foto.alto}
-          className="visor-canvas"
-          aria-hidden="true"
-        />
+        {ancho > 0 && alto > 0 && (
+          <canvas
+            ref={canvasRef}
+            width={ancho}
+            height={alto}
+            className="visor-canvas"
+            aria-hidden="true"
+          />
+        )}
       </div>
     </div>
   )
