@@ -97,6 +97,28 @@ servidor (`consumir_cupo`: 10/día usuario y 200/día global), se expone una RPC
 (`obtener_cupo_hoy`) para mostrar `X/10 hoy` junto a «Mi colección» sin abrir acceso directo a la
 tabla `uso_diario`.
 
+## 1-12-2026 · Hito 5 (IA real con Gemini y zoom en editor)
+
+**`gemini-3.5-flash-lite` elegido como modelo por defecto (configurable con `GEMINI_MODELO`).** Al
+quedar `gemini-2.5-flash` deprecado, se implementa el proveedor `gemini` por REST directo
+(`generativelanguage.googleapis.com`, sin nuevas dependencias) con *Structured Outputs*
+(`responseSchema`), `thinkingLevel: "LOW"`, validación `zod` + reintento. Tras probar
+`gemini-3.5-flash-lite`, `gemini-3.8-flash` y `gemini-4-hydrogen` en móvil, se elige
+`gemini-3.5-flash-lite` por latencia (2–4 s frente a > 25 s en los otros en Free tier), estabilidad
+y coste (~0,001 €/foto), manteniendo `GEMINI_MODELO` como secret en Supabase para cambiarlo sin tocar
+código.
+
+**Dos imágenes en una sola llamada (`foto_limpia` + `foto_con_trazo`).** En lugar de enviar solo la
+foto con el trazo (que podía sesgar a la IA si el usuario dibujaba detalles inexistentes), la misma
+petición multimodal envía ambas imágenes: la IA clasifica la nube y juzga el parecido real sobre
+`foto_limpia`, usando `foto_con_trazo` únicamente para localizar qué nube del cielo señala el usuario.
+Sigue siendo 1 sola consulta y el coste extra en entrada es despreciable.
+
+**Zoom y paneo en el lienzo de dibujo (`LienzoDibujo`).** Se añade pellizco con 2 dedos (100 %–400 %)
+y barra `− / 100% / +` manteniendo 1 dedo para pintar y cancelando trazos accidentales al apoyar el
+segundo dedo. Los trazos siguen guardándose en coordenadas normalizadas `0..1` sin cambiar el modelo
+de datos.
+
 ## Dependencias (aprobadas por Iñigo)
 
 | Paquete                 | Para qué                          | Hito | Estado    |

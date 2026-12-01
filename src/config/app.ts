@@ -6,7 +6,8 @@ export const LEMA_APP = 'Fotografía nubes y descubre qué ves en ellas'
 
 // Debe coincidir con LIMITE_DIARIO de la Edge Function (el servidor manda;
 // este valor solo sirve para enseñar "te quedan X" en la interfaz).
-export const LIMITE_DIARIO_POR_DEFECTO = 10
+export const LIMITE_DIARIO_POR_DEFECTO =
+  Number(import.meta.env.VITE_LIMITE_DIARIO) || 10
 
 // Zona horaria con la que se cuenta el "día" del límite diario.
 export const ZONA_HORARIA = 'Europe/Madrid'

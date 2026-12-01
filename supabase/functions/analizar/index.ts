@@ -3,6 +3,11 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { z } from 'npm:zod@3.24.2'
+import {
+  analizarConGemini,
+  ErrorProveedorIA,
+  MODELO_GEMINI_POR_DEFECTO,
+} from './gemini.ts'
 
 const CABECERAS_CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -418,7 +423,35 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ? momentoCrudo
       : null
 
-  // 3. Comprobar y consumir límite diario en el servidor (antes de llamar a la IA)
+  // 3. Validar configuración del proveedor antes de consumir cupo
+  const proveedorId = (Deno.env.get('IA_PROVEEDOR') ?? 'mock')
+    .trim()
+    .toLowerCase()
+
+  if (proveedorId !== 'mock' && proveedorId !== 'gemini') {
+    return responderJson(
+      {
+        error: `El proveedor «${proveedorId}» no está soportado actualmente.`,
+      },
+      501,
+    )
+  }
+
+  const geminiApiKey = Deno.env.get('GEMINI_API_KEY')?.trim() ?? ''
+  const geminiModelo =
+    Deno.env.get('GEMINI_MODELO')?.trim() || MODELO_GEMINI_POR_DEFECTO
+
+  if (proveedorId === 'gemini' && !geminiApiKey) {
+    return responderJson(
+      {
+        error:
+          'Falta configurar GEMINI_API_KEY en el servidor para usar Gemini.',
+      },
+      500,
+    )
+  }
+
+  // 4. Comprobar y consumir límite diario en el servidor (antes de llamar a la IA)
   const limiteUsuario = Number(Deno.env.get('LIMITE_DIARIO') ?? '10') || 10
   const limiteGlobal =
     Number(Deno.env.get('LIMITE_GLOBAL_DIARIO') ?? '200') || 200
@@ -455,27 +488,44 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const restantesHoy = Math.max(0, limiteUsuario - Number(cupo.usados_usuario))
 
-  // 4. Llamar al proveedor de IA (hito 4: mock por defecto; hito 5 añade gemini)
-  const proveedorId = (Deno.env.get('IA_PROVEEDOR') ?? 'mock').toLowerCase()
-  const modelo = proveedorId === 'mock' ? 'cloudex-mock-v1' : proveedorId
-
-  if (proveedorId !== 'mock') {
-    return responderJson(
-      {
-        error: `El proveedor «${proveedorId}» aún no está implementado (se añade en el hito 5).`,
-      },
-      501,
-    )
-  }
+  // 5. Llamar al proveedor de IA (mock o gemini) con validación zod + 1 reintento
+  const modelo = proveedorId === 'mock' ? 'cloudex-mock-v1' : geminiModelo
 
   let respuestaValidada: z.infer<typeof esquemaRespuestaIA> | null = null
   for (let intento = 1; intento <= 2; intento++) {
-    const cruda = analizarConMock(textoForma, fotoConTrazo.size)
+    let cruda: unknown
+    try {
+      cruda =
+        proveedorId === 'gemini'
+          ? await analizarConGemini({
+              apiKey: geminiApiKey,
+              modelo,
+              fotoLimpia,
+              fotoConTrazo,
+              textoForma,
+              ubicacionTexto,
+              momentoDia,
+            })
+          : analizarConMock(textoForma, fotoConTrazo.size)
+    } catch (err) {
+      if (err instanceof ErrorProveedorIA) {
+        return responderJson(
+          { error: err.message, restantes_hoy: restantesHoy },
+          err.estadoHttp,
+        )
+      }
+      throw err
+    }
+
     const validacion = esquemaRespuestaIA.safeParse(cruda)
     if (validacion.success) {
       respuestaValidada = validacion.data
       break
     }
+    console.warn(
+      `[analizar] Intento ${intento} (${proveedorId}/${modelo}) no pasó zod:`,
+      validacion.error.issues,
+    )
   }
 
   if (!respuestaValidada) {
@@ -483,13 +533,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
       {
         error:
           'No pudimos interpretar la respuesta del análisis. Inténtalo de nuevo.',
+        restantes_hoy: restantesHoy,
       },
       502,
     )
   }
 
   const resultado = {
-    proveedor: 'mock' as const,
+    proveedor: proveedorId,
     modelo,
     creadoEn: new Date().toISOString(),
     respuesta: respuestaValidada,
