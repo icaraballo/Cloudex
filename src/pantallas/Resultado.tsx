@@ -1,0 +1,216 @@
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
+import VisorFotoTrazo from '../componentes/VisorFotoTrazo'
+import {
+  ETIQUETAS_CATEGORIA_FORMA,
+  formatearRasgoEspecial,
+  formatearTituloNube,
+  type ResultadoAnalisis,
+} from '../lib/analisis'
+import { type FotoProcesada } from '../lib/imagen'
+import { MOMENTOS_DIA, type Dibujo, type MomentoDia } from '../lib/trazo'
+
+export interface SesionAnalisis {
+  foto: FotoProcesada
+  dibujo: Dibujo
+  textoForma: string
+  ubicacionTexto: string
+  momentoDia: MomentoDia | ''
+  resultado: ResultadoAnalisis
+}
+
+interface ResultadoProps {
+  sesion: SesionAnalisis | null
+  onNuevaFoto: () => void
+}
+
+export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
+  const navegar = useNavigate()
+  // Regla de producto: la foto siempre se muestra limpia primero
+  const [mostrarDibujo, setMostrarDibujo] = useState<boolean>(false)
+
+  if (!sesion) {
+    return <Navigate to="/" replace />
+  }
+
+  const { foto, dibujo, textoForma, ubicacionTexto, momentoDia, resultado } =
+    sesion
+  const { respuesta } = resultado
+
+  function manejarOtraFoto() {
+    onNuevaFoto()
+    navegar('/')
+  }
+
+  function manejarVolverEditor() {
+    navegar('/editor')
+  }
+
+  // Caso 1: rechazo amable («no es cielo»)
+  if (!respuesta.es_cielo) {
+    return (
+      <main className="pantalla-resultado">
+        <header className="barra-superior">
+          <button type="button" className="btn-texto" onClick={manejarOtraFoto}>
+            ← Nueva foto
+          </button>
+          <span className="titulo-barra">Resultado</span>
+          {resultado.proveedor === 'mock' && (
+            <span className="insignia-mock">Mock</span>
+          )}
+        </header>
+
+        <VisorFotoTrazo
+          foto={foto}
+          dibujo={dibujo}
+          mostrarDibujo={false}
+          alt="Foto analizada"
+        />
+
+        <section className="tarjeta-rechazo" role="status">
+          <h1 className="titulo-rechazo">Esto no parece un cielo 🙂</h1>
+          <p className="texto-comentario">{respuesta.motivo_rechazo}</p>
+          <p className="nota-rechazo">
+            No se ha guardado la foto. Prueba con una imagen en la que se vea el
+            cielo o alguna nube.
+          </p>
+        </section>
+
+        <div className="acciones-resultado">
+          <button
+            type="button"
+            className="btn-primario"
+            onClick={manejarOtraFoto}
+          >
+            Probar con otra foto
+          </button>
+          <button
+            type="button"
+            className="btn-secundario"
+            onClick={manejarVolverEditor}
+          >
+            Volver al editor
+          </button>
+        </div>
+      </main>
+    )
+  }
+
+  // Caso 2: análisis válido de cielo + nube + forma
+  const { nube, forma } = respuesta
+  const tituloNube = formatearTituloNube(nube.tipo, nube.confianza)
+  const etiquetaCategoria = ETIQUETAS_CATEGORIA_FORMA[forma.categoria]
+  const etiquetaMomento = momentoDia
+    ? MOMENTOS_DIA.find((m) => m.valor === momentoDia)?.etiqueta
+    : null
+
+  return (
+    <main className="pantalla-resultado">
+      <header className="barra-superior">
+        <button type="button" className="btn-texto" onClick={manejarOtraFoto}>
+          ← Nueva foto
+        </button>
+        <span className="titulo-barra">Resultado</span>
+        {resultado.proveedor === 'mock' && (
+          <span className="insignia-mock">Mock</span>
+        )}
+      </header>
+
+      <VisorFotoTrazo
+        foto={foto}
+        dibujo={dibujo}
+        mostrarDibujo={mostrarDibujo}
+        alt={
+          mostrarDibujo
+            ? `Foto de nube con el dibujo de «${textoForma}»`
+            : 'Foto limpia de la nube'
+        }
+      />
+
+      <button
+        type="button"
+        className="btn-secundario"
+        aria-pressed={mostrarDibujo}
+        onClick={() => setMostrarDibujo((v) => !v)}
+      >
+        {mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'}
+      </button>
+
+      <section className="tarjeta-resultado" aria-label="Tipo de nube">
+        <div className="cabecera-tarjeta">
+          <span className="etiqueta-seccion">Tipo de nube</span>
+          <span className="insignia-porcentaje">{nube.confianza} %</span>
+        </div>
+
+        <h1 className="titulo-nube">{tituloNube}</h1>
+
+        {nube.rasgos_especiales.length > 0 && (
+          <div className="lista-rasgos" aria-label="Rasgos especiales">
+            {nube.rasgos_especiales.map((rasgo) => (
+              <span key={rasgo} className="insignia-rasgo">
+                ✦ {formatearRasgoEspecial(rasgo)}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <p className="texto-comentario">{nube.comentario}</p>
+      </section>
+
+      <section className="tarjeta-resultado" aria-label="Tu forma">
+        <div className="cabecera-tarjeta">
+          <span className="etiqueta-seccion">Tu forma</span>
+          <span className="insignia-categoria">{etiquetaCategoria}</span>
+        </div>
+
+        <div className="fila-forma">
+          <p className="texto-forma-usuario">«{textoForma}»</p>
+          <span
+            className="nota-forma"
+            aria-label={`Nota ${forma.nota} sobre 10`}
+          >
+            {forma.nota}
+            <span className="nota-sobre">/10</span>
+          </span>
+        </div>
+
+        <div className="barra-nota" aria-hidden="true">
+          <div
+            className="barra-nota-relleno"
+            style={{ width: `${forma.nota * 10}%` }}
+          />
+        </div>
+
+        <p className="texto-comentario">{forma.comentario}</p>
+      </section>
+
+      {(ubicacionTexto || etiquetaMomento) && (
+        <p className="meta-contexto">
+          {[ubicacionTexto, etiquetaMomento].filter(Boolean).join(' · ')}
+        </p>
+      )}
+
+      <p className="meta-proveedor">
+        Análisis generado con <code>{resultado.proveedor}</code> (
+        <code>{resultado.modelo}</code>)
+      </p>
+
+      <div className="acciones-resultado">
+        <button
+          type="button"
+          className="btn-primario"
+          onClick={manejarOtraFoto}
+        >
+          Analizar otra nube
+        </button>
+        <button
+          type="button"
+          className="btn-secundario"
+          onClick={manejarVolverEditor}
+        >
+          Volver al editor
+        </button>
+      </div>
+    </main>
+  )
+}

@@ -3,9 +3,13 @@ import { Navigate, Route, Routes } from 'react-router'
 import { type FotoProcesada } from './lib/imagen'
 import Editor from './pantallas/Editor'
 import NuevaFoto from './pantallas/NuevaFoto'
+import Resultado, { type SesionAnalisis } from './pantallas/Resultado'
 
 export default function App() {
   const [fotoActiva, setFotoActiva] = useState<FotoProcesada | null>(null)
+  const [sesionAnalisis, setSesionAnalisis] = useState<SesionAnalisis | null>(
+    null,
+  )
 
   useEffect(() => {
     return () => {
@@ -16,6 +20,7 @@ export default function App() {
   }, [fotoActiva])
 
   function manejarFotoLista(nuevaFoto: FotoProcesada) {
+    setSesionAnalisis(null)
     setFotoActiva((anterior) => {
       if (anterior) {
         URL.revokeObjectURL(anterior.url)
@@ -25,6 +30,7 @@ export default function App() {
   }
 
   function manejarLimpiarFoto() {
+    setSesionAnalisis(null)
     setFotoActiva((anterior) => {
       if (anterior) {
         URL.revokeObjectURL(anterior.url)
@@ -39,7 +45,17 @@ export default function App() {
       <Route
         path="/editor"
         element={
-          <Editor foto={fotoActiva} onLimpiarFoto={manejarLimpiarFoto} />
+          <Editor
+            foto={fotoActiva}
+            onLimpiarFoto={manejarLimpiarFoto}
+            onAnalisisListo={setSesionAnalisis}
+          />
+        }
+      />
+      <Route
+        path="/resultado"
+        element={
+          <Resultado sesion={sesionAnalisis} onNuevaFoto={manejarLimpiarFoto} />
         }
       />
       <Route path="*" element={<Navigate to="/" replace />} />

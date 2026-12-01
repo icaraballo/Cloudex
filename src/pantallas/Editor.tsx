@@ -1,11 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import LienzoDibujo from '../componentes/LienzoDibujo'
-import {
-  formatearTamanoKb,
-  generarFotoConTrazo,
-  type FotoProcesada,
-} from '../lib/imagen'
+import { analizarFoto } from '../lib/ia'
+import { generarFotoConTrazo, type FotoProcesada } from '../lib/imagen'
 import {
   COLOR_TRAZO_DEFECTO,
   COLORES_TRAZO,
@@ -14,18 +11,19 @@ import {
   type MomentoDia,
   type Trazo,
 } from '../lib/trazo'
+import { type SesionAnalisis } from './Resultado'
 
 interface EditorProps {
   foto: FotoProcesada | null
   onLimpiarFoto: () => void
+  onAnalisisListo: (sesion: SesionAnalisis) => void
 }
 
-interface ResumenEnvio {
-  fotoConTrazo: FotoProcesada
-  dibujoJson: string
-}
-
-export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
+export default function Editor({
+  foto,
+  onLimpiarFoto,
+  onAnalisisListo,
+}: EditorProps) {
   const navegar = useNavigate()
 
   const [trazos, setTrazos] = useState<Trazo[]>([])
@@ -36,19 +34,8 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
   const [momentoDia, setMomentoDia] = useState<MomentoDia | ''>('')
   const [mostrarOpcionales, setMostrarOpcionales] = useState<boolean>(false)
 
-  const [generando, setGenerando] = useState<boolean>(false)
+  const [analizando, setAnalizando] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
-  const [resumen, setResumen] = useState<ResumenEnvio | null>(null)
-  const [mostrarDibujoEnResumen, setMostrarDibujoEnResumen] =
-    useState<boolean>(false)
-
-  useEffect(() => {
-    return () => {
-      if (resumen) {
-        URL.revokeObjectURL(resumen.fotoConTrazo.url)
-      }
-    }
-  }, [resumen])
 
   if (!foto) {
     return <Navigate to="/" replace />
@@ -70,50 +57,49 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
   }
 
   function manejarOtraFoto() {
-    if (resumen) {
-      URL.revokeObjectURL(resumen.fotoConTrazo.url)
-      setResumen(null)
-    }
     onLimpiarFoto()
     navegar('/')
   }
 
-  function cerrarResumen() {
-    if (resumen) {
-      URL.revokeObjectURL(resumen.fotoConTrazo.url)
-      setResumen(null)
-    }
-    setMostrarDibujoEnResumen(false)
-  }
-
   async function manejarEnviar(e: FormEvent) {
     e.preventDefault()
-    if (!foto || !puedeAnalizar) return
+    if (!foto || !puedeAnalizar || analizando) return
 
     setError(null)
-    setGenerando(true)
+    setAnalizando(true)
 
     try {
       const dibujo = crearDibujo(trazos)
       const fotoConTrazo = await generarFotoConTrazo(foto, dibujo)
 
-      if (resumen) {
-        URL.revokeObjectURL(resumen.fotoConTrazo.url)
-      }
+      // La versión con trazo solo sirve para enviarla a la IA; no se guarda
+      URL.revokeObjectURL(fotoConTrazo.url)
 
-      setMostrarDibujoEnResumen(false)
-      setResumen({
-        fotoConTrazo,
-        dibujoJson: JSON.stringify(dibujo, null, 2),
+      const ubicacionLimpia = ubicacionTexto.trim()
+      const resultado = await analizarFoto({
+        imagenConTrazo: fotoConTrazo.blob,
+        textoForma: textoLimpio,
+        ubicacionTexto: ubicacionLimpia || undefined,
+        momentoDia,
       })
+
+      onAnalisisListo({
+        foto,
+        dibujo,
+        textoForma: textoLimpio,
+        ubicacionTexto: ubicacionLimpia,
+        momentoDia,
+        resultado,
+      })
+      navegar('/resultado')
     } catch (err) {
       const mensaje =
         err instanceof Error
           ? err.message
-          : 'No se pudo preparar la imagen para analizar.'
+          : 'No pudimos analizar la foto ahora mismo. Inténtalo de nuevo.'
       setError(mensaje)
     } finally {
-      setGenerando(false)
+      setAnalizando(false)
     }
   }
 
@@ -126,89 +112,15 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
     pistaFaltante = 'Escribe qué ves en tu dibujo para continuar.'
   }
 
-  if (resumen) {
-    return (
-      <main className="pantalla-editor">
-        <header className="barra-superior">
-          <button type="button" className="btn-texto" onClick={cerrarResumen}>
-            ← Seguir editando
-          </button>
-          <span className="titulo-barra">Comprobación · Hito 2</span>
-        </header>
-
-        <section className="resumen-hito2">
-          <div className="resumen-imagen-caja">
-            <img
-              src={mostrarDibujoEnResumen ? resumen.fotoConTrazo.url : foto.url}
-              alt={
-                mostrarDibujoEnResumen
-                  ? 'Foto con trazo para la IA'
-                  : 'Foto limpia sin EXIF'
-              }
-              className="resumen-imagen"
-            />
-          </div>
-
-          <button
-            type="button"
-            className="btn-secundario"
-            onClick={() => setMostrarDibujoEnResumen((v) => !v)}
-          >
-            {mostrarDibujoEnResumen
-              ? 'Ver foto limpia (sin EXIF)'
-              : 'Ver el dibujo del autor (versión para la IA)'}
-          </button>
-
-          <div className="resumen-datos">
-            <p>
-              <strong>Qué ves:</strong> {textoLimpio}
-            </p>
-            {ubicacionTexto.trim() && (
-              <p>
-                <strong>Lugar:</strong> {ubicacionTexto.trim()}
-              </p>
-            )}
-            {momentoDia && (
-              <p>
-                <strong>Momento del día:</strong>{' '}
-                {MOMENTOS_DIA.find((m) => m.valor === momentoDia)?.etiqueta}
-              </p>
-            )}
-            <p className="meta-tecnica">
-              Foto limpia: {foto.ancho} × {foto.alto} px ·{' '}
-              {formatearTamanoKb(foto.bytes)} · {trazos.length}{' '}
-              {trazos.length === 1 ? 'trazo' : 'trazos'}
-            </p>
-          </div>
-
-          <details className="detalles-json">
-            <summary>Ver JSON del trazo (coordenadas 0–1)</summary>
-            <pre>{resumen.dibujoJson}</pre>
-          </details>
-
-          <p className="nota-hito">
-            En el <strong>hito 3</strong> este botón enviará esta foto al
-            proveedor <code>mock</code> y abrirá la pantalla de resultado.
-          </p>
-
-          <div className="acciones-resumen">
-            <button
-              type="button"
-              className="btn-primario"
-              onClick={manejarOtraFoto}
-            >
-              Probar con otra foto
-            </button>
-          </div>
-        </section>
-      </main>
-    )
-  }
-
   return (
     <main className="pantalla-editor">
       <header className="barra-superior">
-        <button type="button" className="btn-texto" onClick={manejarOtraFoto}>
+        <button
+          type="button"
+          className="btn-texto"
+          disabled={analizando}
+          onClick={manejarOtraFoto}
+        >
           ← Otra foto
         </button>
         <span className="titulo-barra">Dibuja lo que ves</span>
@@ -235,6 +147,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
                 aria-label={`Color ${color.nombre}`}
                 className={`color-swatch${seleccionado ? ' seleccionado' : ''}`}
                 style={{ backgroundColor: color.hex }}
+                disabled={analizando}
                 onClick={() => setColorActual(color.hex)}
               />
             )
@@ -246,6 +159,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
             type="button"
             className={`btn-chip${cerrarTrazo ? ' activo' : ''}`}
             aria-pressed={cerrarTrazo}
+            disabled={analizando}
             onClick={() => setCerrarTrazo((v) => !v)}
           >
             Cerrar trazo: {cerrarTrazo ? 'Sí' : 'No'}
@@ -255,7 +169,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
             <button
               type="button"
               className="btn-chip"
-              disabled={trazos.length === 0}
+              disabled={trazos.length === 0 || analizando}
               onClick={manejarDeshacer}
             >
               Deshacer
@@ -263,7 +177,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
             <button
               type="button"
               className="btn-chip"
-              disabled={trazos.length === 0}
+              disabled={trazos.length === 0 || analizando}
               onClick={manejarBorrarTodo}
             >
               Borrar todo
@@ -282,6 +196,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
             placeholder="Ej.: un dragón con sombrero"
             maxLength={120}
             autoComplete="off"
+            disabled={analizando}
           />
         </label>
 
@@ -289,6 +204,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
           type="button"
           className="btn-desplegar"
           aria-expanded={mostrarOpcionales}
+          disabled={analizando}
           onClick={() => setMostrarOpcionales((v) => !v)}
         >
           {mostrarOpcionales
@@ -307,6 +223,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
                 placeholder="Ej.: Zaragoza, Monte Perdido…"
                 maxLength={80}
                 autoComplete="off"
+                disabled={analizando}
               />
             </label>
 
@@ -325,6 +242,7 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
                       type="button"
                       className={`btn-chip${activo ? ' activo' : ''}`}
                       aria-pressed={activo}
+                      disabled={analizando}
                       onClick={() => setMomentoDia(activo ? '' : m.valor)}
                     >
                       {m.etiqueta}
@@ -345,9 +263,9 @@ export default function Editor({ foto, onLimpiarFoto }: EditorProps) {
         <button
           type="submit"
           className="btn-primario"
-          disabled={!puedeAnalizar || generando}
+          disabled={!puedeAnalizar || analizando}
         >
-          {generando ? 'Preparando…' : 'Analizar'}
+          {analizando ? 'Analizando nube…' : 'Analizar'}
         </button>
 
         {pistaFaltante && <p className="pista-validacion">{pistaFaltante}</p>}
