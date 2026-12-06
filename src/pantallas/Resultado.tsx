@@ -203,7 +203,11 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
       <p className="meta-proveedor">
         {fotoId ? 'Guardada en tu colección · ' : ''}
         {restantesHoy !== null
-          ? `Te quedan ${restantesHoy} ${restantesHoy === 1 ? 'análisis' : 'análisis'} hoy · `
+          ? restantesHoy === 0
+            ? 'Has agotado tus análisis de hoy · '
+            : restantesHoy === 1
+              ? 'Te queda 1 análisis hoy · '
+              : `Te quedan ${restantesHoy} análisis hoy · `
           : ''}
         <code>{resultado.proveedor}</code> (<code>{resultado.modelo}</code>)
       </p>

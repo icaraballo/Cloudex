@@ -135,6 +135,7 @@ export default function Editor({
         trazos={trazos}
         colorActual={colorActual}
         cerrarTrazo={cerrarTrazo}
+        deshabilitado={analizando}
         onAgregarTrazo={manejarAgregarTrazo}
       />
 
@@ -262,6 +263,15 @@ export default function Editor({
           <p className="mensaje-error" role="alert">
             {error}
           </p>
+        )}
+
+        {analizando && (
+          <div className="estado-analizando" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
+            <span>
+              Analizando la nube y tu dibujo… Esto puede tardar unos segundos.
+            </span>
+          </div>
         )}
 
         <button

@@ -13,6 +13,7 @@ interface LienzoDibujoProps {
   trazos: readonly Trazo[]
   colorActual: string
   cerrarTrazo: boolean
+  deshabilitado?: boolean
   onAgregarTrazo: (trazo: Trazo) => void
 }
 
@@ -40,6 +41,7 @@ export default function LienzoDibujo({
   trazos,
   colorActual,
   cerrarTrazo,
+  deshabilitado = false,
   onAgregarTrazo,
 }: LienzoDibujoProps) {
   const contenedorRef = useRef<HTMLDivElement | null>(null)
@@ -294,11 +296,15 @@ export default function LienzoDibujo({
             ref={canvasRef}
             width={foto.ancho}
             height={foto.alto}
-            className="lienzo-canvas"
-            onPointerDown={manejarInicio}
-            onPointerMove={manejarMovimiento}
-            onPointerUp={(e) => finalizarTrazo(e, false)}
-            onPointerCancel={(e) => finalizarTrazo(e, true)}
+            className={`lienzo-canvas${deshabilitado ? ' deshabilitado' : ''}`}
+            onPointerDown={deshabilitado ? undefined : manejarInicio}
+            onPointerMove={deshabilitado ? undefined : manejarMovimiento}
+            onPointerUp={
+              deshabilitado ? undefined : (e) => finalizarTrazo(e, false)
+            }
+            onPointerCancel={
+              deshabilitado ? undefined : (e) => finalizarTrazo(e, true)
+            }
             aria-label="Lienzo para dibujar el contorno sobre la nube. Usa un dedo para dibujar y dos dedos para hacer zoom."
           />
         </div>
@@ -312,7 +318,7 @@ export default function LienzoDibujo({
         <button
           type="button"
           className="btn-zoom"
-          disabled={vista.escala <= ESCALA_MIN}
+          disabled={deshabilitado || vista.escala <= ESCALA_MIN}
           onClick={() => ajustarZoomCentro(-PASO_ZOOM_BOTON)}
           aria-label="Alejar"
         >
@@ -321,7 +327,7 @@ export default function LienzoDibujo({
         <button
           type="button"
           className="btn-zoom btn-zoom-reset"
-          disabled={vista.escala <= ESCALA_MIN}
+          disabled={deshabilitado || vista.escala <= ESCALA_MIN}
           onClick={restablecerZoom}
           aria-label="Restablecer zoom al 100%"
         >
@@ -330,7 +336,7 @@ export default function LienzoDibujo({
         <button
           type="button"
           className="btn-zoom"
-          disabled={vista.escala >= ESCALA_MAX}
+          disabled={deshabilitado || vista.escala >= ESCALA_MAX}
           onClick={() => ajustarZoomCentro(PASO_ZOOM_BOTON)}
           aria-label="Acercar"
         >

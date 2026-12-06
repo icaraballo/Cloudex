@@ -36,6 +36,7 @@ export default function DetalleFoto() {
   const [mostrarDibujo, setMostrarDibujo] = useState(false)
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
   const [borrando, setBorrando] = useState(false)
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     if (!id) return
@@ -59,7 +60,13 @@ export default function DetalleFoto() {
     return () => {
       activo = false
     }
-  }, [id])
+  }, [id, intento])
+
+  function manejarReintentar() {
+    setCargando(true)
+    setError(null)
+    setIntento((n) => n + 1)
+  }
 
   async function manejarBorrar() {
     if (!foto || borrando) return
@@ -97,9 +104,20 @@ export default function DetalleFoto() {
             ← Mi colección
           </button>
         </header>
-        <p className="mensaje-error" role="alert">
-          {error || 'No encontramos esta foto en tu colección.'}
-        </p>
+        <div className="bloque-reintentar" role="alert">
+          <p className="mensaje-error">
+            {error || 'No encontramos esta foto en tu colección.'}
+          </p>
+          {error && (
+            <button
+              type="button"
+              className="btn-secundario"
+              onClick={manejarReintentar}
+            >
+              Reintentar
+            </button>
+          )}
+        </div>
       </main>
     )
   }

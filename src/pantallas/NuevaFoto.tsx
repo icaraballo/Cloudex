@@ -55,6 +55,8 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
     }
   }
 
+  const cupoAgotado = cupo !== null && cupo.restantes === 0
+
   return (
     <main className="pantalla-nueva">
       <nav className="barra-superior" aria-label="Navegación principal">
@@ -96,7 +98,7 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
           <button
             type="button"
             className="btn-primario"
-            disabled={procesando}
+            disabled={procesando || cupoAgotado}
             onClick={() => inputCamaraRef.current?.click()}
           >
             {procesando ? 'Preparando foto…' : 'Hacer foto'}
@@ -105,12 +107,24 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
           <button
             type="button"
             className="btn-secundario"
-            disabled={procesando}
+            disabled={procesando || cupoAgotado}
             onClick={() => inputGaleriaRef.current?.click()}
           >
             Elegir de la galería
           </button>
         </div>
+
+        {cupoAgotado && (
+          <div className="aviso-cupo-agotado" role="status">
+            <p>
+              Has llegado a tu límite de {cupo.limite} análisis hoy. ¡Mañana más
+              nubes!
+            </p>
+            <Link to="/coleccion" className="btn-texto">
+              Ver mi colección →
+            </Link>
+          </div>
+        )}
 
         <input
           ref={inputCamaraRef}

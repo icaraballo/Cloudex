@@ -23,6 +23,59 @@ export interface RespuestaFuncionAnalizar {
   restantesHoy: number | null
 }
 
+const TIMEOUT_ANALISIS_MS = 45_000
+
+function construirFormDataAnalisis(entrada: EntradaEnvioAnalizar): FormData {
+  const formData = new FormData()
+  formData.append('foto_limpia', entrada.fotoLimpia, 'foto_limpia.jpg')
+  formData.append('foto_con_trazo', entrada.fotoConTrazo, 'foto_con_trazo.jpg')
+  formData.append('trazo', JSON.stringify(entrada.dibujo))
+  formData.append('texto_forma', entrada.textoForma)
+  if (entrada.ubicacionTexto) {
+    formData.append('ubicacion_texto', entrada.ubicacionTexto)
+  }
+  if (entrada.momentoDia) {
+    formData.append('momento_dia', entrada.momentoDia)
+  }
+  return formData
+}
+
+async function enviarPeticionAnalizar(
+  supabaseUrl: string,
+  supabaseAnonKey: string,
+  accessToken: string,
+  entrada: EntradaEnvioAnalizar,
+): Promise<Response> {
+  const controlador = new AbortController()
+  const temporizador = window.setTimeout(
+    () => controlador.abort(),
+    TIMEOUT_ANALISIS_MS,
+  )
+
+  try {
+    return await fetch(`${supabaseUrl}/functions/v1/analizar`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        apikey: supabaseAnonKey,
+      },
+      body: construirFormDataAnalisis(entrada),
+      signal: controlador.signal,
+    })
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error(
+        'El análisis está tardando demasiado. Comprueba tu conexión e inténtalo de nuevo.',
+      )
+    }
+    throw new Error(
+      'No se pudo conectar con el servidor. Comprueba tu conexión a internet e inténtalo de nuevo.',
+    )
+  } finally {
+    window.clearTimeout(temporizador)
+  }
+}
+
 /**
  * Envía la foto limpia, la versión con trazo y el formulario a la Edge Function `analizar`.
  * La función valida la sesión, aplica el límite diario, llama al proveedor de IA
@@ -40,29 +93,30 @@ export async function analizarEnServidor(
     throw new Error('Debes iniciar sesión para analizar una nube.')
   }
 
-  const formData = new FormData()
-  formData.append('foto_limpia', entrada.fotoLimpia, 'foto_limpia.jpg')
-  formData.append('foto_con_trazo', entrada.fotoConTrazo, 'foto_con_trazo.jpg')
-  formData.append('trazo', JSON.stringify(entrada.dibujo))
-  formData.append('texto_forma', entrada.textoForma)
-  if (entrada.ubicacionTexto) {
-    formData.append('ubicacion_texto', entrada.ubicacionTexto)
-  }
-  if (entrada.momentoDia) {
-    formData.append('momento_dia', entrada.momentoDia)
-  }
-
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
   const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
-  const respuestaHttp = await fetch(`${supabaseUrl}/functions/v1/analizar`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${session.access_token}`,
-      apikey: supabaseAnonKey,
-    },
-    body: formData,
-  })
+  let respuestaHttp = await enviarPeticionAnalizar(
+    supabaseUrl,
+    supabaseAnonKey,
+    session.access_token,
+    entrada,
+  )
+
+  // Si el token acababa de caducar, intentamos renovarlo una vez automáticamente
+  if (respuestaHttp.status === 401) {
+    const {
+      data: { session: sesionRenovada },
+    } = await supabase.auth.refreshSession()
+    if (sesionRenovada?.access_token) {
+      respuestaHttp = await enviarPeticionAnalizar(
+        supabaseUrl,
+        supabaseAnonKey,
+        sesionRenovada.access_token,
+        entrada,
+      )
+    }
+  }
 
   const cuerpo = (await respuestaHttp.json().catch(() => null)) as {
     error?: string
@@ -72,6 +126,9 @@ export async function analizarEnServidor(
   } | null
 
   if (!respuestaHttp.ok || !cuerpo?.resultado) {
+    if (respuestaHttp.status === 401) {
+      throw new Error('Tu sesión ha caducado. Vuelve a iniciar sesión.')
+    }
     throw new Error(
       cuerpo?.error ||
         'No pudimos completar el análisis en el servidor. Inténtalo de nuevo.',

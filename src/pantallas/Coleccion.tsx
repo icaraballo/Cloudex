@@ -11,6 +11,7 @@ export default function Coleccion() {
   const [fotos, setFotos] = useState<FotoGuardada[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     let activo = true
@@ -35,7 +36,13 @@ export default function Coleccion() {
     return () => {
       activo = false
     }
-  }, [])
+  }, [intento])
+
+  function manejarReintentar() {
+    setCargando(true)
+    setError(null)
+    setIntento((n) => n + 1)
+  }
 
   async function manejarSalir() {
     await cerrarSesion()
@@ -61,9 +68,16 @@ export default function Coleccion() {
       {cargando && <p className="estado-centrado">Cargando tus nubes…</p>}
 
       {error && (
-        <p className="mensaje-error" role="alert">
-          {error}
-        </p>
+        <div className="bloque-reintentar" role="alert">
+          <p className="mensaje-error">{error}</p>
+          <button
+            type="button"
+            className="btn-secundario"
+            onClick={manejarReintentar}
+          >
+            Reintentar
+          </button>
+        </div>
       )}
 
       {!cargando && !error && fotos.length === 0 && (
