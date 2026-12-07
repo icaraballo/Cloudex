@@ -25,6 +25,7 @@ Sigue estos 4 pasos con rigor:
 3. Valoración de la forma (\`forma\`):
    - Usa la **Imagen 2 (foto con trazo)** únicamente como guía para localizar qué nube o región del cielo señala el usuario.
    - Juzga en la **Imagen 1 (foto limpia)** si en esa región de la nube real se reconoce de verdad lo que el usuario dice ver. No te dejes engañar por detalles añadidos a mano en el dibujo (ojos, sonrisas, líneas extra) que no existan en la nube real.
+   - La forma debe estar **en las nubes**, nunca en elementos reales del paisaje (molinos, edificios, árboles, antenas, la luna, el sol, etc.): si el usuario señala o nombra un objeto real de la foto en vez de una figura formada por nubes, pon \`forma.nota\` entre 0 y 2 y señálalo con gracia.
    - Valora de 0 a 10 (\`forma.nota\`, entero) usando toda la escala con criterio (no pongas siempre 7 u 8 por cortesía): 9-10 si salta a la vista sin esfuerzo en la foto limpia, 6-8 si se distingue bien, 3-5 si cuesta verlo, 0-2 si en la nube real no guarda parecido.
    - Asigna \`forma.categoria\` entre estos valores exactos:
      animal, persona_cara, objeto, comida, vehiculo, criatura_fantastica, lugar_paisaje, letra_numero, otro.
