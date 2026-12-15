@@ -119,6 +119,12 @@ y barra `− / 100% / +` manteniendo 1 dedo para pintar y cancelando trazos acci
 segundo dedo. Los trazos siguen guardándose en coordenadas normalizadas `0..1` sin cambiar el modelo
 de datos.
 
+## 15-12-2026 · Hito 6 (Publicación v0.1)
+
+**Despliegue en Cloudflare Workers Static Assets (`https://cloudex.inigo-caraballo.workers.dev`).** Al conectar el repo `icaraballo/Cloudex` desde el flujo actual de Cloudflare (`Workers & Pages → From Git repository`), el proyecto se despliega automáticamente desde `main` (`npm run build` + `npx wrangler deploy`) con HTTPS, Build variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_LIMITE_DIARIO=10`) y soporte SPA verificado al recargar `/coleccion`.
+
+**Gemini API en Tier 1 con Cloud Prepay (5 € sin auto-reload) en proyecto separado.** Se creó un proyecto propio `Cloudex` en Google AI Studio con facturación **Cloud Prepay** de 5 € y `Auto-reload` desactivado, actuando como tope duro real sin riesgo de cargos inesperados y manteniendo aislado el proyecto `Reloj Xiaomi` en capa gratuita. Secrets de producción cerrados en Supabase (`LIMITE_DIARIO=10`, `LIMITE_GLOBAL_DIARIO=200`, `IA_PROVEEDOR=gemini`, `GEMINI_MODELO=gemini-3.5-flash-lite`).
+
 ## Dependencias (aprobadas por Iñigo)
 
 | Paquete                 | Para qué                          | Hito | Estado    |

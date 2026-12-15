@@ -4,7 +4,7 @@ App web (móvil primero) para fotografiar nubes y dibujar encima la forma que ve
 ("un dragón con sombrero"). Una IA con visión dice qué tipo de nube es y si se
 reconoce tu forma. Tú pones la parte creativa; la IA, la técnica.
 
-**Estado:** v0.1 — lista para publicación en Cloudflare Pages (Supabase Cloud + Gemini). Proyecto de portfolio.
+**Estado:** v0.1 publicada en <https://cloudex.inigo-caraballo.workers.dev> (Cloudflare Workers Static Assets + Supabase Cloud + Gemini Tier 1). Proyecto de portfolio.
 
 ## Cómo arrancar en local
 
@@ -51,26 +51,25 @@ public/         favicon y cabeceras de seguridad (`_headers`) para Cloudflare Pa
 docs/           documento de diseño y decisiones técnicas
 ```
 
-## Despliegue (Cloudflare Pages + Supabase)
+## Despliegue (Cloudflare Workers Static Assets + Supabase)
 
-1. **Cloudflare Pages** (frontend):
+1. **Cloudflare Workers (Static Assets)** (frontend en <https://cloudex.inigo-caraballo.workers.dev>):
    - Comando de build: `npm run build`
-   - Directorio de salida: `dist`
-   - Variables de entorno: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y (opcional) `VITE_LIMITE_DIARIO=10`.
-   - Cloudflare Pages gestiona el enrutado SPA automáticamente al no haber `404.html`.
+   - Comando de despliegue: `npx wrangler deploy` (sirve `dist/` con enrutado SPA)
+   - Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_LIMITE_DIARIO=10`.
 2. **Supabase Auth + Google OAuth**:
-   - Añadir la URL final de Cloudflare Pages como **Site URL** y en **Redirect URLs** en Supabase Auth.
-   - Comprobar que el callback de Supabase está autorizado en Google Cloud OAuth.
+   - **Site URL** (`https://cloudex.inigo-caraballo.workers.dev`) y **Redirect URLs** (`https://cloudex.inigo-caraballo.workers.dev/**`) configuradas en Supabase Auth.
+   - Callback de Supabase autorizado en Google Cloud OAuth.
 3. **Supabase Edge Function `analizar` (secrets)**:
    - `IA_PROVEEDOR=gemini` (en desarrollo puede usarse `mock` con coste cero).
-   - `GEMINI_API_KEY=<clave de pago por uso>` y `GEMINI_MODELO=gemini-3.5-flash-lite`.
+   - `GEMINI_API_KEY=<clave del proyecto Cloudex en Tier 1 / Cloud Prepay>` y `GEMINI_MODELO=gemini-3.5-flash-lite`.
    - `LIMITE_DIARIO=10` y `LIMITE_GLOBAL_DIARIO=200`.
 
 ## Claves y gasto
 
 - No hay claves secretas en el repo. Copia `.env.example` a `.env` y rellénalo.
 - La web **nunca** habla con la IA: todo pasa por la Edge Function `analizar`.
-- **Recordatorio:** al usar un proveedor de IA de pago (Gemini en modo pago por uso), pon a mano un **tope/alerta de gasto mensual** en Google Cloud Billing. La app limita a 10 análisis al día por usuario (y un tope global diario en servidor), pero la alerta de facturación es la red de seguridad.
+- **Control de gasto:** el proyecto `Cloudex` en Google AI Studio usa **Tier 1 con Cloud Prepay** (saldo prepago con `Auto-reload` desactivado como tope duro real), además del límite de 10 análisis/día por usuario y 200/día globales en la Edge Function.
 
 ## Documentación
 
