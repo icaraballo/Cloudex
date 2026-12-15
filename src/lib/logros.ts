@@ -94,6 +94,10 @@ export interface ElementoAlbum extends DefinicionGeneroAlbum {
   desbloqueado: boolean
   cantidad: number
   mejorFoto: FotoGuardada | null
+  fotos: FotoGuardada[]
+  mejorNota: number | null
+  notaMedia: number | null
+  confianzaMedia: number | null
 }
 
 export type GrupoLogro =
@@ -349,27 +353,50 @@ export function evaluarLogros(fotos: FotoGuardada[]): EvaluacionLogros {
     }
   }
 
-  // Álbum de los 10 géneros oficiales
+  // Álbum de los 10 géneros oficiales (ordenando fotos de cada género de mejor a peor)
   const album: ElementoAlbum[] = GENEROS_ALBUM.map((def) => {
-    const lista = fotosPorGenero.get(def.tipo) ?? []
-    let mejorFoto: FotoGuardada | null = null
-    for (const f of lista) {
-      if (!mejorFoto) {
-        mejorFoto = f
-        continue
-      }
-      const notaActual = f.analisis?.notaForma ?? -1
-      const notaMejor = mejorFoto.analisis?.notaForma ?? -1
-      if (notaActual > notaMejor) {
-        mejorFoto = f
-      }
-    }
+    const lista = [...(fotosPorGenero.get(def.tipo) ?? [])].sort((a, b) => {
+      const notaA = a.analisis?.notaForma ?? -1
+      const notaB = b.analisis?.notaForma ?? -1
+      if (notaB !== notaA) return notaB - notaA
+      const confA = a.analisis?.confianzaNube ?? -1
+      const confB = b.analisis?.confianzaNube ?? -1
+      if (confB !== confA) return confB - confA
+      return b.creadaEn.localeCompare(a.creadaEn)
+    })
+
+    const conAnalisis = lista.filter((f) => f.analisis !== null)
+    const mejorFoto = lista[0] ?? null
+    const mejorNota =
+      conAnalisis.length > 0
+        ? Math.max(...conAnalisis.map((f) => f.analisis!.notaForma))
+        : null
+    const notaMedia =
+      conAnalisis.length > 0
+        ? Math.round(
+            (conAnalisis.reduce((acc, f) => acc + f.analisis!.notaForma, 0) /
+              conAnalisis.length) *
+              10,
+          ) / 10
+        : null
+    const confianzaMedia =
+      conAnalisis.length > 0
+        ? Math.round(
+            conAnalisis.reduce((acc, f) => acc + f.analisis!.confianzaNube, 0) /
+              conAnalisis.length,
+          )
+        : null
+
     return {
       ...def,
       nombre: ETIQUETAS_TIPO_NUBE[def.tipo].nombre,
       desbloqueado: lista.length > 0,
       cantidad: lista.length,
       mejorFoto,
+      fotos: lista,
+      mejorNota,
+      notaMedia,
+      confianzaMedia,
     }
   })
 

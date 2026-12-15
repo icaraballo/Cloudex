@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { listarMiColeccion, type FotoGuardada } from '../lib/coleccion'
-import { evaluarLogros, GRUPOS_LOGROS, type EstadoLogro } from '../lib/logros'
+import {
+  evaluarLogros,
+  GRUPOS_LOGROS,
+  type ElementoAlbum,
+  type EstadoLogro,
+  type GeneroNubeAlbum,
+} from '../lib/logros'
 
 type FiltroLogros = 'todos' | 'desbloqueados' | 'pendientes'
 
@@ -19,6 +25,34 @@ export default function Logros() {
   const [error, setError] = useState<string | null>(null)
   const [intento, setIntento] = useState(0)
   const [filtro, setFiltro] = useState<FiltroLogros>('todos')
+  const [seccionesAbiertas, setSeccionesAbiertas] = useState<Set<string>>(
+    () => new Set(['album']),
+  )
+  const [generoAbierto, setGeneroAbierto] = useState<GeneroNubeAlbum | null>(
+    null,
+  )
+
+  function alternarSeccion(id: string) {
+    setSeccionesAbiertas((prev) => {
+      const siguiente = new Set(prev)
+      if (siguiente.has(id)) {
+        siguiente.delete(id)
+      } else {
+        siguiente.add(id)
+      }
+      return siguiente
+    })
+  }
+
+  const todasIdsSecciones = useMemo(
+    () => ['album', ...GRUPOS_LOGROS.map((g) => g.id)],
+    [],
+  )
+  const todoAbierto = todasIdsSecciones.every((id) => seccionesAbiertas.has(id))
+
+  function alternarTodas() {
+    setSeccionesAbiertas(todoAbierto ? new Set() : new Set(todasIdsSecciones))
+  }
 
   useEffect(() => {
     let activo = true
@@ -46,6 +80,14 @@ export default function Logros() {
   }, [intento])
 
   const evaluacion = useMemo(() => evaluarLogros(fotos), [fotos])
+  const elementoGeneroAbierto: ElementoAlbum | null = useMemo(() => {
+    if (!generoAbierto) return null
+    return (
+      evaluacion.album.find(
+        (g) => g.tipo === generoAbierto && g.desbloqueado,
+      ) ?? null
+    )
+  }, [evaluacion.album, generoAbierto])
 
   function manejarReintentar() {
     setCargando(true)
@@ -125,92 +167,128 @@ export default function Logros() {
           </section>
 
           <section className="seccion-logros" aria-label="Álbum de nubes">
-            <div className="cabecera-seccion-logros">
-              <h2>Álbum de los 10 géneros</h2>
+            <button
+              type="button"
+              className="cabecera-plegable"
+              aria-expanded={seccionesAbiertas.has('album')}
+              onClick={() => alternarSeccion('album')}
+            >
+              <span className="cabecera-plegable-titulo">
+                <span className="flecha-plegable" aria-hidden="true">
+                  {seccionesAbiertas.has('album') ? '▾' : '▸'}
+                </span>
+                Álbum de los 10 géneros
+              </span>
               <span className="contador-seccion">
                 {evaluacion.resumen.albumDesbloqueados}/
                 {evaluacion.resumen.albumTotal}
               </span>
-            </div>
+            </button>
 
-            <div className="cuadricula-album">
-              {evaluacion.album.map((item) => {
-                if (item.desbloqueado && item.mejorFoto) {
+            {seccionesAbiertas.has('album') && (
+              <div className="cuadricula-album">
+                {evaluacion.album.map((item) => {
+                  if (item.desbloqueado && item.mejorFoto) {
+                    return (
+                      <button
+                        key={item.tipo}
+                        type="button"
+                        className="tarjeta-album desbloqueado tarjeta-album-btn"
+                        onClick={() => setGeneroAbierto(item.tipo)}
+                      >
+                        <div className="album-miniatura-marco">
+                          {item.mejorFoto.urlFirmada ? (
+                            <img
+                              src={item.mejorFoto.urlFirmada}
+                              alt={item.nombre}
+                              className="album-miniatura-img"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="miniatura-placeholder" />
+                          )}
+                          <span className="album-contador">
+                            ×{item.cantidad}
+                          </span>
+                        </div>
+                        <div className="album-info">
+                          <p className="album-nombre">{item.nombre}</p>
+                          <p className="album-piso">{item.etiquetaPiso}</p>
+                          {item.mejorNota !== null && (
+                            <p className="album-resumen-tarjeta">
+                              {item.cantidad > 1
+                                ? `Máx. ${item.mejorNota}/10 · Media ${item.notaMedia}`
+                                : `Nota ${item.mejorNota}/10`}
+                              {item.confianzaMedia !== null
+                                ? ` · ${item.confianzaMedia} %`
+                                : ''}
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                    )
+                  }
+
                   return (
-                    <Link
+                    <article
                       key={item.tipo}
-                      to={`/coleccion/${item.mejorFoto.id}`}
-                      className="tarjeta-album desbloqueado"
+                      className="tarjeta-album bloqueado"
                     >
-                      <div className="album-miniatura-marco">
-                        {item.mejorFoto.urlFirmada ? (
-                          <img
-                            src={item.mejorFoto.urlFirmada}
-                            alt={item.nombre}
-                            className="album-miniatura-img"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="miniatura-placeholder" />
-                        )}
-                        <span className="album-contador">×{item.cantidad}</span>
+                      <div className="album-bloqueado-cabecera">
+                        <span className="album-piso">{item.etiquetaPiso}</span>
+                        <span className="album-candado" aria-hidden="true">
+                          ○
+                        </span>
                       </div>
-                      <div className="album-info">
-                        <p className="album-nombre">{item.nombre}</p>
-                        <p className="album-piso">{item.etiquetaPiso}</p>
-                      </div>
-                    </Link>
+                      <p className="album-nombre">{item.nombre}</p>
+                      <p className="album-pista">{item.pista}</p>
+                    </article>
                   )
-                }
-
-                return (
-                  <article key={item.tipo} className="tarjeta-album bloqueado">
-                    <div className="album-bloqueado-cabecera">
-                      <span className="album-piso">{item.etiquetaPiso}</span>
-                      <span className="album-candado" aria-hidden="true">
-                        ○
-                      </span>
-                    </div>
-                    <p className="album-nombre">{item.nombre}</p>
-                    <p className="album-pista">{item.pista}</p>
-                  </article>
-                )
-              })}
-            </div>
+                })}
+              </div>
+            )}
           </section>
 
           <section className="seccion-logros" aria-label="Insignias y logros">
             <div className="cabecera-seccion-logros">
               <h2>Insignias</h2>
-              <div className="filtros-logros" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filtro === 'todos'}
-                  className={`btn-filtro${filtro === 'todos' ? ' activo' : ''}`}
-                  onClick={() => setFiltro('todos')}
-                >
-                  Todos
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filtro === 'desbloqueados'}
-                  className={`btn-filtro${filtro === 'desbloqueados' ? ' activo' : ''}`}
-                  onClick={() => setFiltro('desbloqueados')}
-                >
-                  Conseguidos
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filtro === 'pendientes'}
-                  className={`btn-filtro${filtro === 'pendientes' ? ' activo' : ''}`}
-                  onClick={() => setFiltro('pendientes')}
-                >
-                  Pendientes
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn-texto btn-toggle-todo"
+                onClick={alternarTodas}
+              >
+                {todoAbierto ? 'Cerrar todo' : 'Abrir todo'}
+              </button>
+            </div>
+
+            <div className="filtros-logros" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filtro === 'todos'}
+                className={`btn-filtro${filtro === 'todos' ? ' activo' : ''}`}
+                onClick={() => setFiltro('todos')}
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filtro === 'desbloqueados'}
+                className={`btn-filtro${filtro === 'desbloqueados' ? ' activo' : ''}`}
+                onClick={() => setFiltro('desbloqueados')}
+              >
+                Conseguidos
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filtro === 'pendientes'}
+                className={`btn-filtro${filtro === 'pendientes' ? ' activo' : ''}`}
+                onClick={() => setFiltro('pendientes')}
+              >
+                Pendientes
+              </button>
             </div>
 
             {logrosFiltrados.length === 0 ? (
@@ -229,59 +307,75 @@ export default function Logros() {
                   const desbloqueadosGrupo = delGrupo.filter(
                     (l) => l.desbloqueado,
                   ).length
+                  const abierto = seccionesAbiertas.has(grupo.id)
 
                   return (
                     <div key={grupo.id} className="bloque-grupo-logros">
-                      <div className="cabecera-grupo">
-                        <h3>{grupo.titulo}</h3>
+                      <button
+                        type="button"
+                        className="cabecera-plegable cabecera-plegable-grupo"
+                        aria-expanded={abierto}
+                        onClick={() => alternarSeccion(grupo.id)}
+                      >
+                        <span className="cabecera-plegable-titulo">
+                          <span className="flecha-plegable" aria-hidden="true">
+                            {abierto ? '▾' : '▸'}
+                          </span>
+                          {grupo.titulo}
+                        </span>
                         <span className="contador-seccion">
                           {desbloqueadosGrupo}/{delGrupo.length}
                         </span>
-                      </div>
+                      </button>
 
-                      <div className="lista-logros">
-                        {delGrupo.map((logro) => {
-                          const porcentaje = Math.round(
-                            (logro.actual / logro.objetivo) * 100,
-                          )
-                          return (
-                            <article
-                              key={logro.id}
-                              className={`tarjeta-logro${logro.desbloqueado ? ' desbloqueado' : ''}`}
-                            >
-                              <div className="logro-icono" aria-hidden="true">
-                                {logro.icono}
-                              </div>
-                              <div className="logro-cuerpo">
-                                <div className="logro-fila-titulo">
-                                  <p className="logro-titulo">{logro.titulo}</p>
-                                  <span
-                                    className={`logro-estado${logro.desbloqueado ? ' ok' : ''}`}
-                                  >
-                                    {logro.desbloqueado
-                                      ? '✓'
-                                      : textoProgreso(logro)}
-                                  </span>
+                      {abierto && (
+                        <div className="lista-logros">
+                          {delGrupo.map((logro) => {
+                            const porcentaje = Math.round(
+                              (logro.actual / logro.objetivo) * 100,
+                            )
+                            return (
+                              <article
+                                key={logro.id}
+                                className={`tarjeta-logro${logro.desbloqueado ? ' desbloqueado' : ''}`}
+                              >
+                                <div className="logro-icono" aria-hidden="true">
+                                  {logro.icono}
                                 </div>
-                                <p className="logro-descripcion">
-                                  {logro.descripcion}
-                                </p>
-                                {!logro.desbloqueado && logro.objetivo > 1 && (
-                                  <div
-                                    className="barra-progreso-logro"
-                                    aria-hidden="true"
-                                  >
-                                    <div
-                                      className="barra-progreso-relleno"
-                                      style={{ width: `${porcentaje}%` }}
-                                    />
+                                <div className="logro-cuerpo">
+                                  <div className="logro-fila-titulo">
+                                    <p className="logro-titulo">
+                                      {logro.titulo}
+                                    </p>
+                                    <span
+                                      className={`logro-estado${logro.desbloqueado ? ' ok' : ''}`}
+                                    >
+                                      {logro.desbloqueado
+                                        ? '✓'
+                                        : textoProgreso(logro)}
+                                    </span>
                                   </div>
-                                )}
-                              </div>
-                            </article>
-                          )
-                        })}
-                      </div>
+                                  <p className="logro-descripcion">
+                                    {logro.descripcion}
+                                  </p>
+                                  {!logro.desbloqueado &&
+                                    logro.objetivo > 1 && (
+                                      <div
+                                        className="barra-progreso-logro"
+                                        aria-hidden="true"
+                                      >
+                                        <div
+                                          className="barra-progreso-relleno"
+                                          style={{ width: `${porcentaje}%` }}
+                                        />
+                                      </div>
+                                    )}
+                                </div>
+                              </article>
+                            )
+                          })}
+                        </div>
+                      )}
                     </div>
                   )
                 })}
@@ -289,6 +383,123 @@ export default function Logros() {
             )}
           </section>
         </>
+      )}
+
+      {elementoGeneroAbierto && (
+        <div
+          className="modal-fondo"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Fotos de ${elementoGeneroAbierto.nombre}`}
+          onClick={() => setGeneroAbierto(null)}
+        >
+          <div className="modal-genero" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-genero-cabecera">
+              <div>
+                <p className="album-piso">
+                  {elementoGeneroAbierto.etiquetaPiso}
+                </p>
+                <h2 className="modal-genero-titulo">
+                  {elementoGeneroAbierto.nombre}
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="btn-cerrar-modal"
+                aria-label="Cerrar"
+                onClick={() => setGeneroAbierto(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="modal-genero-pista">{elementoGeneroAbierto.pista}</p>
+
+            <div className="resumen-genero-modal">
+              <div className="mini-metrica">
+                <span className="mini-metrica-valor">
+                  {elementoGeneroAbierto.cantidad}
+                </span>
+                <span className="mini-metrica-etiqueta">
+                  {elementoGeneroAbierto.cantidad === 1 ? 'Foto' : 'Fotos'}
+                </span>
+              </div>
+              <div className="mini-metrica">
+                <span className="mini-metrica-valor">
+                  {elementoGeneroAbierto.notaMedia !== null
+                    ? `${elementoGeneroAbierto.notaMedia}/10`
+                    : '—'}
+                </span>
+                <span className="mini-metrica-etiqueta">
+                  Media
+                  {elementoGeneroAbierto.mejorNota !== null
+                    ? ` (máx. ${elementoGeneroAbierto.mejorNota})`
+                    : ''}
+                </span>
+              </div>
+              <div className="mini-metrica">
+                <span className="mini-metrica-valor">
+                  {elementoGeneroAbierto.confianzaMedia !== null
+                    ? `${elementoGeneroAbierto.confianzaMedia} %`
+                    : '—'}
+                </span>
+                <span className="mini-metrica-etiqueta">Confianza IA</span>
+              </div>
+            </div>
+
+            <p className="modal-subtitulo">
+              Ordenadas de mejor a peor nota (toca una para abrirla)
+            </p>
+
+            <div className="lista-comparativa-genero">
+              {elementoGeneroAbierto.fotos.map((foto, indice) => {
+                const nota = foto.analisis?.notaForma ?? 0
+                const confianza = foto.analisis?.confianzaNube ?? null
+                return (
+                  <Link
+                    key={foto.id}
+                    to={`/coleccion/${foto.id}`}
+                    className="fila-comparativa"
+                  >
+                    <div className="comparativa-thumb-marco">
+                      {foto.urlFirmada ? (
+                        <img
+                          src={foto.urlFirmada}
+                          alt={foto.textoForma}
+                          className="comparativa-thumb"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="miniatura-placeholder" />
+                      )}
+                      {indice === 0 && elementoGeneroAbierto.cantidad > 1 && (
+                        <span className="insignia-top" title="Mejor nota">
+                          ★
+                        </span>
+                      )}
+                    </div>
+                    <div className="comparativa-cuerpo">
+                      <div className="comparativa-fila-top">
+                        <p className="comparativa-forma">«{foto.textoForma}»</p>
+                        <span className="comparativa-nota">{nota}/10</span>
+                      </div>
+                      <div className="barra-progreso-logro" aria-hidden="true">
+                        <div
+                          className="barra-progreso-relleno"
+                          style={{ width: `${nota * 10}%` }}
+                        />
+                      </div>
+                      <p className="comparativa-meta">
+                        {confianza !== null ? `Confianza ${confianza} %` : ''}
+                        {foto.ubicacionTexto ? ` · ${foto.ubicacionTexto}` : ''}
+                      </p>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        </div>
       )}
     </main>
   )
