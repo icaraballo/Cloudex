@@ -1455,3 +1455,297 @@ input {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ---------- Fase 3: Apodo y visibilidad Comunidad ---------- */
+
+.titulo-apodo {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.formulario-apodo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.etiqueta-campo {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.campo-texto {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 1rem;
+}
+
+.campo-texto:focus {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+.ayuda-campo {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.tarjeta-visibilidad {
+  gap: 12px;
+}
+
+.insignia-visibilidad {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--superficie-alta);
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+}
+
+.insignia-visibilidad.publica {
+  background: rgba(255, 214, 10, 0.16);
+  color: var(--acento);
+  border-color: rgba(255, 214, 10, 0.45);
+}
+
+.miniatura-marco {
+  position: relative;
+}
+
+.insignia-miniatura-publica {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(11, 31, 51, 0.88);
+  color: var(--acento);
+  border: 1px solid rgba(255, 214, 10, 0.45);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* ---------- Fase 3: Feed Comunidad, Votación 0-10, Reportes y Admin ---------- */
+
+.barra-filtros-comunidad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grupo-orden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-chip.activo {
+  background: var(--acento);
+  color: var(--acento-texto);
+  border-color: var(--acento);
+  font-weight: 700;
+}
+
+.selector-filtro {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.lista-feed-comunidad {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tarjeta-feed {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.feed-marco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--superficie-alta);
+  overflow: hidden;
+}
+
+.feed-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.insignia-nota-feed {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(11, 31, 51, 0.9);
+  color: var(--acento);
+  border: 1px solid rgba(255, 214, 10, 0.45);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.feed-info {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feed-cabecera-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.feed-forma {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-autor {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.feed-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.visor-frase-voto {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.numero-voto-elegido {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--acento);
+  white-space: nowrap;
+}
+
+.frase-voto-elegida {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.cuadricula-notas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn-nota {
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--superficie-alta);
+  color: var(--texto);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-nota.activo {
+  background: var(--acento);
+  color: var(--acento-texto);
+  border-color: var(--acento);
+}
+
+.bloque-reporte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.lista-motivos-reporte {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opcion-radio-reporte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.banner-aviso-moderacion {
+  max-width: 560px;
+  margin: 12px auto 0;
+  padding: 14px 16px;
+  background: rgba(255, 214, 10, 0.12);
+  border: 1px solid rgba(255, 214, 10, 0.45);
+  border-radius: var(--radio);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.banner-aviso-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tarjeta-caso-admin {
+  gap: 12px;
+}
+
+.bloque-info-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.lista-reportes-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

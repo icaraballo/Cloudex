@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import ControlVisibilidad from '../componentes/ControlVisibilidad'
 import VisorFotoTrazo from '../componentes/VisorFotoTrazo'
 import {
   ETIQUETAS_CATEGORIA_FORMA,
@@ -221,6 +222,18 @@ export default function DetalleFoto() {
           </section>
         </>
       )}
+
+      <ControlVisibilidad
+        fotoId={foto.id}
+        visibilidad={foto.visibilidad}
+        estadoModeracion={foto.estadoModeracion}
+        motivoRetirada={foto.motivoRetirada}
+        onCambio={(nueva) =>
+          setFoto((anterior) =>
+            anterior ? { ...anterior, visibilidad: nueva } : anterior,
+          )
+        }
+      />
 
       <p className="meta-contexto">
         {[fechaTexto, foto.ubicacionTexto, etiquetaMomento]

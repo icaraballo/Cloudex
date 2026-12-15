@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { type Session } from '@supabase/supabase-js'
 import { AuthContext } from './authContext'
+import { obtenerMiPerfil, type PerfilUsuario } from './perfil'
 import { supabase, supabaseConfigurado } from './supabase'
 
 function traducirErrorAuth(
@@ -27,6 +28,28 @@ function traducirErrorAuth(
 export function ProveedorAuth({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Session | null>(null)
   const [cargando, setCargando] = useState<boolean>(supabaseConfigurado)
+  const [perfil, setPerfil] = useState<PerfilUsuario | null>(null)
+  const [cargandoPerfil, setCargandoPerfil] = useState<boolean>(false)
+
+  const usuarioId = sesion?.user?.id ?? null
+
+  const cargarPerfil = useCallback(async (uid: string) => {
+    setCargandoPerfil(true)
+    try {
+      const datos = await obtenerMiPerfil(uid)
+      setPerfil(datos)
+    } catch {
+      setPerfil({
+        id: uid,
+        apodo: null,
+        esAdmin: false,
+        estadoCuenta: 'activo',
+        motivoSancion: null,
+      })
+    } finally {
+      setCargandoPerfil(false)
+    }
+  }, [])
 
   useEffect(() => {
     if (!supabase) return
@@ -58,6 +81,33 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
       subscription.unsubscribe()
     }
   }, [])
+
+  useEffect(() => {
+    if (!usuarioId) return
+    let activo = true
+    obtenerMiPerfil(usuarioId)
+      .then((datos) => {
+        if (activo) {
+          setPerfil(datos)
+          setCargandoPerfil(false)
+        }
+      })
+      .catch(() => {
+        if (activo) {
+          setPerfil({
+            id: usuarioId,
+            apodo: null,
+            esAdmin: false,
+            estadoCuenta: 'activo',
+            motivoSancion: null,
+          })
+          setCargandoPerfil(false)
+        }
+      })
+    return () => {
+      activo = false
+    }
+  }, [usuarioId])
 
   async function entrarConGoogle(): Promise<void> {
     if (!supabase) {
@@ -102,18 +152,52 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
   async function cerrarSesion(): Promise<void> {
     if (!supabase) return
     await supabase.auth.signOut()
+    setPerfil(null)
   }
+
+  const recargarPerfil = useCallback(async () => {
+    if (!usuarioId) return
+    await cargarPerfil(usuarioId)
+  }, [usuarioId, cargarPerfil])
+
+  const actualizarApodoLocal = useCallback(
+    (apodo: string) => {
+      setPerfil((anterior) => {
+        if (anterior) {
+          return { ...anterior, apodo }
+        }
+        if (!usuarioId) return null
+        return {
+          id: usuarioId,
+          apodo,
+          esAdmin: false,
+          estadoCuenta: 'activo',
+          motivoSancion: null,
+        }
+      })
+    },
+    [usuarioId],
+  )
+
+  const perfilActual =
+    usuarioId && perfil && perfil.id === usuarioId ? perfil : null
+  const cargandoPerfilActual =
+    Boolean(usuarioId) && (!perfilActual || cargandoPerfil)
 
   return (
     <AuthContext.Provider
       value={{
         usuario: sesion?.user ?? null,
         sesion,
+        perfil: perfilActual,
         cargando,
+        cargandoPerfil: cargandoPerfilActual,
         configurado: supabaseConfigurado,
         entrarConGoogle,
         entrarConEmail,
         cerrarSesion,
+        recargarPerfil,
+        actualizarApodoLocal,
       }}
     >
       {children}

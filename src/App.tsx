@@ -1,18 +1,29 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import BannerAvisos from './componentes/BannerAvisos'
 import { useAuth } from './lib/authContext'
 import { type FotoProcesada } from './lib/imagen'
+import AdminModeracion from './pantallas/AdminModeracion'
 import Coleccion from './pantallas/Coleccion'
+import Comunidad from './pantallas/Comunidad'
+import DetalleComunidad from './pantallas/DetalleComunidad'
 import DetalleFoto from './pantallas/DetalleFoto'
 import Editor from './pantallas/Editor'
+import ElegirApodo from './pantallas/ElegirApodo'
 import Login from './pantallas/Login'
 import Logros from './pantallas/Logros'
 import NuevaFoto from './pantallas/NuevaFoto'
 import Resultado, { type SesionAnalisis } from './pantallas/Resultado'
 
-function RutaProtegida({ children }: { children: ReactNode }) {
-  const { usuario, cargando } = useAuth()
-  if (cargando) {
+function RutaProtegida({
+  children,
+  permitirSinApodo = false,
+}: {
+  children: ReactNode
+  permitirSinApodo?: boolean
+}) {
+  const { usuario, perfil, cargando, cargandoPerfil, cerrarSesion } = useAuth()
+  if (cargando || (usuario && (cargandoPerfil || !perfil))) {
     return (
       <main className="pantalla-nueva">
         <p className="estado-centrado">Cargando sesión…</p>
@@ -22,7 +33,39 @@ function RutaProtegida({ children }: { children: ReactNode }) {
   if (!usuario) {
     return <Navigate to="/login" replace />
   }
-  return <>{children}</>
+  if (perfil?.estadoCuenta === 'expulsado') {
+    return (
+      <main className="pantalla-nueva">
+        <section className="tarjeta-subida" role="alert">
+          <h1 className="titulo-apodo">Cuenta suspendida</h1>
+          <p className="texto-comentario">
+            Tu acceso a Cloudex ha sido suspendido por moderación.
+          </p>
+          {perfil.motivoSancion && (
+            <p className="ayuda-campo">Motivo: {perfil.motivoSancion}</p>
+          )}
+          <button
+            type="button"
+            className="btn-secundario"
+            onClick={() => {
+              void cerrarSesion()
+            }}
+          >
+            Cerrar sesión
+          </button>
+        </section>
+      </main>
+    )
+  }
+  if (!permitirSinApodo && !perfil?.apodo) {
+    return <Navigate to="/apodo" replace />
+  }
+  return (
+    <>
+      {!permitirSinApodo && <BannerAvisos />}
+      {children}
+    </>
+  )
 }
 
 export default function App() {
@@ -77,6 +120,14 @@ export default function App() {
         }
       />
       <Route
+        path="/apodo"
+        element={
+          <RutaProtegida permitirSinApodo>
+            <ElegirApodo />
+          </RutaProtegida>
+        }
+      />
+      <Route
         path="/"
         element={
           <RutaProtegida>
@@ -128,6 +179,30 @@ export default function App() {
         element={
           <RutaProtegida>
             <Logros />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/comunidad"
+        element={
+          <RutaProtegida>
+            <Comunidad />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/comunidad/:id"
+        element={
+          <RutaProtegida>
+            <DetalleComunidad />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <RutaProtegida>
+            <AdminModeracion />
           </RutaProtegida>
         }
       />

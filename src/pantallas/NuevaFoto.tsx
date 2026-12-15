@@ -11,7 +11,7 @@ interface NuevaFotoProps {
 
 export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
   const navegar = useNavigate()
-  const { cerrarSesion } = useAuth()
+  const { perfil, cerrarSesion } = useAuth()
   const inputCamaraRef = useRef<HTMLInputElement | null>(null)
   const inputGaleriaRef = useRef<HTMLInputElement | null>(null)
 
@@ -61,12 +61,20 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
     <main className="pantalla-nueva">
       <nav className="barra-superior" aria-label="Navegación principal">
         <div className="nav-izquierda">
+          <Link to="/comunidad" className="btn-chip enlace-chip">
+            Comunidad
+          </Link>
           <Link to="/coleccion" className="btn-chip enlace-chip">
             Mi colección
           </Link>
           <Link to="/logros" className="btn-chip enlace-chip">
             Logros
           </Link>
+          {perfil?.esAdmin && (
+            <Link to="/admin" className="btn-chip enlace-chip">
+              Admin
+            </Link>
+          )}
           {cupo && (
             <span
               className={`insignia-cupo${cupo.restantes === 0 ? ' agotado' : ''}`}
@@ -76,15 +84,28 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
             </span>
           )}
         </div>
-        <button
-          type="button"
-          className="btn-texto"
-          onClick={() => {
-            void cerrarSesion().then(() => navegar('/login', { replace: true }))
-          }}
-        >
-          Salir
-        </button>
+        <div className="nav-derecha">
+          {perfil?.apodo && (
+            <Link
+              to="/apodo"
+              className="btn-texto enlace-texto"
+              title="Cambiar tu apodo"
+            >
+              @{perfil.apodo}
+            </Link>
+          )}
+          <button
+            type="button"
+            className="btn-texto"
+            onClick={() => {
+              void cerrarSesion().then(() =>
+                navegar('/login', { replace: true }),
+              )
+            }}
+          >
+            Salir
+          </button>
+        </div>
       </nav>
 
       <header className="cabecera-marca">

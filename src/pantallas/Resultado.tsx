@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import ControlVisibilidad from '../componentes/ControlVisibilidad'
 import VisorFotoTrazo from '../componentes/VisorFotoTrazo'
 import {
   ETIQUETAS_CATEGORIA_FORMA,
@@ -7,7 +8,7 @@ import {
   formatearTituloNube,
   type ResultadoAnalisis,
 } from '../lib/analisis'
-import { listarMiColeccion } from '../lib/coleccion'
+import { listarMiColeccion, type VisibilidadFoto } from '../lib/coleccion'
 import { type FotoProcesada } from '../lib/imagen'
 import { detectarNovedadesFoto, type NovedadesLogrosFoto } from '../lib/logros'
 import { MOMENTOS_DIA, type Dibujo, type MomentoDia } from '../lib/trazo'
@@ -33,6 +34,7 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
   // Regla de producto: la foto siempre se muestra limpia primero
   const [mostrarDibujo, setMostrarDibujo] = useState<boolean>(false)
   const [novedades, setNovedades] = useState<NovedadesLogrosFoto | null>(null)
+  const [visibilidad, setVisibilidad] = useState<VisibilidadFoto>('privada')
 
   const fotoIdActual = sesion?.fotoId ?? null
   const esCieloValido = sesion?.resultado.respuesta.es_cielo ?? false
@@ -259,6 +261,14 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
             )}
           </section>
         )}
+
+      {fotoId && (
+        <ControlVisibilidad
+          fotoId={fotoId}
+          visibilidad={visibilidad}
+          onCambio={setVisibilidad}
+        />
+      )}
 
       {(ubicacionTexto || etiquetaMomento) && (
         <p className="meta-contexto">

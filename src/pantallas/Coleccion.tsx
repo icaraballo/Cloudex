@@ -61,6 +61,9 @@ export default function Coleccion() {
         </button>
         <span className="titulo-barra">Mi colección</span>
         <div className="nav-derecha">
+          <Link to="/comunidad" className="btn-texto enlace-texto">
+            Comunidad
+          </Link>
           <Link to="/logros" className="btn-texto enlace-texto">
             Logros
           </Link>
@@ -121,6 +124,10 @@ export default function Coleccion() {
                   ) : (
                     <div className="miniatura-placeholder" />
                   )}
+                  {foto.visibilidad === 'publica' &&
+                    foto.estadoModeracion === 'activa' && (
+                      <span className="insignia-miniatura-publica">Pública</span>
+                    )}
                 </div>
                 <div className="miniatura-info">
                   <p className="miniatura-forma">{foto.textoForma}</p>

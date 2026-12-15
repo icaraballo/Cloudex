@@ -166,25 +166,36 @@ export interface AnalisisGuardado {
   creadoEn: string
 }
 
+export type VisibilidadFoto = 'privada' | 'publica'
+export type EstadoModeracionFoto = 'activa' | 'en_revision' | 'retirada'
+
 export interface FotoGuardada {
   id: string
+  usuarioId: string
   rutaStorage: string
   urlFirmada: string | null
   trazo: Dibujo
   textoForma: string
   ubicacionTexto: string | null
   momentoDia: MomentoDia | null
+  visibilidad: VisibilidadFoto
+  estadoModeracion: EstadoModeracionFoto
+  motivoRetirada: string | null
   creadaEn: string
   analisis: AnalisisGuardado | null
 }
 
 interface FilaFotoBD {
   id: string
+  usuario_id: string
   ruta_storage: string
   trazo: Dibujo
   texto_forma: string
   ubicacion_texto: string | null
   momento_dia: MomentoDia | null
+  visibilidad: VisibilidadFoto
+  estado_moderacion: EstadoModeracionFoto | null
+  motivo_retirada: string | null
   creada_en: string
   analisis: Array<{
     id: string
@@ -208,12 +219,16 @@ function mapearFoto(fila: FilaFotoBD, urlFirmada: string | null): FotoGuardada {
 
   return {
     id: fila.id,
+    usuarioId: fila.usuario_id,
     rutaStorage: fila.ruta_storage,
     urlFirmada,
     trazo: fila.trazo,
     textoForma: fila.texto_forma,
     ubicacionTexto: fila.ubicacion_texto,
     momentoDia: fila.momento_dia,
+    visibilidad: fila.visibilidad ?? 'privada',
+    estadoModeracion: fila.estado_moderacion ?? 'activa',
+    motivoRetirada: fila.motivo_retirada ?? null,
     creadaEn: fila.creada_en,
     analisis: vigente
       ? {
@@ -240,17 +255,27 @@ export async function listarMiColeccion(opciones?: {
 }): Promise<FotoGuardada[]> {
   const conUrls = opciones?.conUrls ?? true
   const supabase = obtenerSupabase()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return []
+
   const { data, error } = await supabase
     .schema('cloudex')
     .from('fotos')
     .select(
       `
       id,
+      usuario_id,
       ruta_storage,
       trazo,
       texto_forma,
       ubicacion_texto,
       momento_dia,
+      visibilidad,
+      estado_moderacion,
+      motivo_retirada,
       creada_en,
       analisis (
         id,
@@ -268,6 +293,7 @@ export async function listarMiColeccion(opciones?: {
       )
     `,
     )
+    .eq('usuario_id', user.id)
     .order('creada_en', { ascending: false })
 
   if (error) {
@@ -302,17 +328,27 @@ export async function obtenerDetalleFoto(
   id: string,
 ): Promise<FotoGuardada | null> {
   const supabase = obtenerSupabase()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return null
+
   const { data, error } = await supabase
     .schema('cloudex')
     .from('fotos')
     .select(
       `
       id,
+      usuario_id,
       ruta_storage,
       trazo,
       texto_forma,
       ubicacion_texto,
       momento_dia,
+      visibilidad,
+      estado_moderacion,
+      motivo_retirada,
       creada_en,
       analisis (
         id,
@@ -331,6 +367,7 @@ export async function obtenerDetalleFoto(
     `,
     )
     .eq('id', id)
+    .eq('usuario_id', user.id)
     .maybeSingle()
 
   if (error) {
@@ -364,6 +401,28 @@ export async function eliminarFotoGuardada(
 
   // Limpiar también el archivo en Storage (si falla no bloquea el borrado lógico)
   await supabase.storage.from('fotos').remove([rutaStorage])
+}
+
+export async function cambiarVisibilidadFoto(
+  fotoId: string,
+  visibilidad: VisibilidadFoto,
+): Promise<VisibilidadFoto> {
+  const supabase = obtenerSupabase()
+  const { data, error } = await supabase
+    .schema('cloudex')
+    .rpc('cambiar_visibilidad_foto', {
+      p_foto_id: fotoId,
+      p_visibilidad: visibilidad,
+    })
+
+  if (error) {
+    throw new Error(
+      error.message || 'No se pudo cambiar la visibilidad de la foto.',
+    )
+  }
+
+  const res = data as { visibilidad?: VisibilidadFoto } | null
+  return res?.visibilidad ?? visibilidad
 }
 
 export interface CupoHoy {
