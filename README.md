@@ -71,6 +71,14 @@ docs/           documento de diseño y decisiones técnicas
 - La web **nunca** habla con la IA: todo pasa por la Edge Function `analizar`.
 - **Control de gasto:** el proyecto `Cloudex` en Google AI Studio usa **Tier 1 con Cloud Prepay** (saldo prepago con `Auto-reload` desactivado como tope duro real), además del límite de 10 análisis/día por usuario y 200/día globales en la Edge Function.
 
+## Fases del proyecto
+
+1. **Fase 1 — Versión mínima web (v0.1):** ✅ publicada en <https://cloudex.inigo-caraballo.workers.dev>
+2. **Fase 2 — Logros:** álbum de los 10 tipos de nube, rarezas, categorías de formas, rachas y combinaciones *(siguiente)*
+3. **Fase 3 — Diseño visual:** identidad visual y paleta definitiva
+4. **Fase 4 — Comunidad:** fotos públicas/privadas, feed con revelado del dibujo, votos y moderación
+5. **Fase 5 — App nativa:** empaquetado con Capacitor para tiendas
+
 ## Documentación
 
 - [`docs/cloudex/cloudex.md`](docs/cloudex/cloudex.md): la idea, las fases y el coste.

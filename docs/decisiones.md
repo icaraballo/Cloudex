@@ -125,6 +125,12 @@ de datos.
 
 **Gemini API en Tier 1 con Cloud Prepay (5 € sin auto-reload) en proyecto separado.** Se creó un proyecto propio `Cloudex` en Google AI Studio con facturación **Cloud Prepay** de 5 € y `Auto-reload` desactivado, actuando como tope duro real sin riesgo de cargos inesperados y manteniendo aislado el proyecto `Reloj Xiaomi` en capa gratuita. Secrets de producción cerrados en Supabase (`LIMITE_DIARIO=10`, `LIMITE_GLOBAL_DIARIO=200`, `IA_PROVEEDOR=gemini`, `GEMINI_MODELO=gemini-3.5-flash-lite`).
 
+**Reordenación oficial de fases tras v0.1.** El plan del proyecto queda en 5 fases: Fase 1 (v0.1 web mínima, hecha), **Fase 2 (Logros)**, **Fase 3 (Diseño visual y paleta definitiva)**, **Fase 4 (Comunidad con votos y moderación)** y **Fase 5 (App nativa con Capacitor)**.
+
+## 15-12-2026 · Fase 2 (Logros y álbum de nubes)
+
+**Cálculo puro en cliente (`src/lib/logros.ts`) sin tablas extra en BD.** Tanto el álbum de los 10 géneros oficiales como los 34 logros (6 bloques: colección, meteorología, creatividad, estilo de dibujo, momentos/viajes/rachas y combinaciones) se derivan directamente de `fotos` + `analisis` ya guardados en Supabase. Así funciona de inmediato con fotos previas, mantiene una sola fuente de verdad (si se borra una foto se recalcula fielmente) y permite detectar novedades exactas tras cada análisis (`detectarNovedadesFoto`) comparando antes/después sin generar URLs firmadas extra (`listarMiColeccion({ conUrls: false })`).
+
 ## Dependencias (aprobadas por Iñigo)
 
 | Paquete                 | Para qué                          | Hito | Estado    |

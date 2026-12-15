@@ -879,3 +879,362 @@ input {
   pointer-events: none;
   opacity: 0.85;
 }
+
+/* ---------- Navegación y Pantalla Logros ---------- */
+
+.nav-izquierda {
+  flex-wrap: wrap;
+}
+
+.nav-derecha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.enlace-texto {
+  text-decoration: none;
+}
+
+.pantalla-logros {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 16px var(--espacio) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.resumen-logros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tarjeta-metrica {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.metrica-valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--acento);
+}
+
+.metrica-etiqueta {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.seccion-logros {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cabecera-seccion-logros {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cabecera-seccion-logros h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.contador-seccion {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.cuadricula-album {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tarjeta-album {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.tarjeta-album.desbloqueado {
+  border-color: rgba(255, 214, 10, 0.45);
+}
+
+.tarjeta-album.bloqueado {
+  padding: 12px;
+  gap: 6px;
+  opacity: 0.72;
+}
+
+.album-miniatura-marco {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--superficie-alta);
+  overflow: hidden;
+}
+
+.album-miniatura-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-contador {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(11, 31, 51, 0.85);
+  color: var(--acento);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.album-info {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.album-bloqueado-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.album-candado {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.album-nombre {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.album-piso {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--texto-suave);
+}
+
+.album-pista {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  line-height: 1.35;
+}
+
+.filtros-logros {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-filtro {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.btn-filtro.activo {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.grupos-logros {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bloque-grupo-logros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cabecera-grupo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.cabecera-grupo h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lista-logros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarjeta-logro {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  opacity: 0.78;
+}
+
+.tarjeta-logro.desbloqueado {
+  opacity: 1;
+  border-color: rgba(255, 214, 10, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 214, 10, 0.08),
+    var(--superficie)
+  );
+}
+
+.logro-icono {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--superficie-alta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.logro-cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logro-fila-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.logro-titulo {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.logro-estado {
+  font-size: 0.76rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.logro-estado.ok {
+  color: var(--acento);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.logro-descripcion {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  line-height: 1.35;
+}
+
+.barra-progreso-logro {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--superficie-alta);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.barra-progreso-relleno {
+  height: 100%;
+  background: var(--acento);
+  border-radius: 999px;
+}
+
+.estado-vacio-suave {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.tarjeta-novedades-logros {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 214, 10, 0.12),
+    var(--superficie)
+  );
+  border: 1px solid rgba(255, 214, 10, 0.55);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.etiqueta-acento {
+  color: var(--acento);
+}
+
+.novedad-genero {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.lista-novedades-logros {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item-novedad-logro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}

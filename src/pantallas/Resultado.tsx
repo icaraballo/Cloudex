@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
 import VisorFotoTrazo from '../componentes/VisorFotoTrazo'
 import {
   ETIQUETAS_CATEGORIA_FORMA,
@@ -7,7 +7,9 @@ import {
   formatearTituloNube,
   type ResultadoAnalisis,
 } from '../lib/analisis'
+import { listarMiColeccion } from '../lib/coleccion'
 import { type FotoProcesada } from '../lib/imagen'
+import { detectarNovedadesFoto, type NovedadesLogrosFoto } from '../lib/logros'
 import { MOMENTOS_DIA, type Dibujo, type MomentoDia } from '../lib/trazo'
 
 export interface SesionAnalisis {
@@ -30,6 +32,32 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
   const navegar = useNavigate()
   // Regla de producto: la foto siempre se muestra limpia primero
   const [mostrarDibujo, setMostrarDibujo] = useState<boolean>(false)
+  const [novedades, setNovedades] = useState<NovedadesLogrosFoto | null>(null)
+
+  const fotoIdActual = sesion?.fotoId ?? null
+  const esCieloValido = sesion?.resultado.respuesta.es_cielo ?? false
+
+  useEffect(() => {
+    if (!fotoIdActual || !esCieloValido) {
+      return
+    }
+    let activo = true
+    listarMiColeccion({ conUrls: false })
+      .then((fotos) => {
+        if (!activo) return
+        const diff = detectarNovedadesFoto(fotos, fotoIdActual)
+        if (diff.nuevoGenero || diff.nuevosLogros.length > 0) {
+          setNovedades(diff)
+        } else {
+          setNovedades(null)
+        }
+      })
+      .catch(() => {})
+
+    return () => {
+      activo = false
+    }
+  }, [fotoIdActual, esCieloValido])
 
   if (!sesion) {
     return <Navigate to="/" replace />
@@ -193,6 +221,44 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
 
         <p className="texto-comentario">{forma.comentario}</p>
       </section>
+
+      {novedades &&
+        (novedades.nuevoGenero || novedades.nuevosLogros.length > 0) && (
+          <section
+            className="tarjeta-novedades-logros"
+            aria-label="Nuevos logros desbloqueados"
+            role="status"
+          >
+            <div className="cabecera-tarjeta">
+              <span className="etiqueta-seccion etiqueta-acento">
+                ¡Logro desbloqueado!
+              </span>
+              <Link to="/logros" className="btn-texto enlace-texto">
+                Ver logros →
+              </Link>
+            </div>
+
+            {novedades.nuevoGenero && (
+              <p className="novedad-genero">
+                ☁️ Nuevo tipo en tu álbum:{' '}
+                <strong>{novedades.nuevoGenero.nombre}</strong>
+              </p>
+            )}
+
+            {novedades.nuevosLogros.length > 0 && (
+              <ul className="lista-novedades-logros">
+                {novedades.nuevosLogros.map((logro) => (
+                  <li key={logro.id} className="item-novedad-logro">
+                    <span aria-hidden="true">{logro.icono}</span>
+                    <span>
+                      <strong>{logro.titulo}</strong> — {logro.descripcion}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
       {(ubicacionTexto || etiquetaMomento) && (
         <p className="meta-contexto">

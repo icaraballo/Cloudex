@@ -235,7 +235,10 @@ function mapearFoto(fila: FilaFotoBD, urlFirmada: string | null): FotoGuardada {
 
 const SEGUNDOS_URL_FIRMADA = 3600
 
-export async function listarMiColeccion(): Promise<FotoGuardada[]> {
+export async function listarMiColeccion(opciones?: {
+  conUrls?: boolean
+}): Promise<FotoGuardada[]> {
+  const conUrls = opciones?.conUrls ?? true
   const supabase = obtenerSupabase()
   const { data, error } = await supabase
     .schema('cloudex')
@@ -273,6 +276,10 @@ export async function listarMiColeccion(): Promise<FotoGuardada[]> {
 
   const filas = (data ?? []) as unknown as FilaFotoBD[]
   if (filas.length === 0) return []
+
+  if (!conUrls) {
+    return filas.map((fila) => mapearFoto(fila, null))
+  }
 
   const rutas = filas.map((f) => f.ruta_storage)
   const { data: firmadas } = await supabase.storage

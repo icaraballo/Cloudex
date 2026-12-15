@@ -60,9 +60,14 @@ export default function Coleccion() {
           ← Nueva foto
         </button>
         <span className="titulo-barra">Mi colección</span>
-        <button type="button" className="btn-texto" onClick={manejarSalir}>
-          Salir
-        </button>
+        <div className="nav-derecha">
+          <Link to="/logros" className="btn-texto enlace-texto">
+            Logros
+          </Link>
+          <button type="button" className="btn-texto" onClick={manejarSalir}>
+            Salir
+          </button>
+        </div>
       </header>
 
       {cargando && <p className="estado-centrado">Cargando tus nubes…</p>}

@@ -6,6 +6,7 @@ import Coleccion from './pantallas/Coleccion'
 import DetalleFoto from './pantallas/DetalleFoto'
 import Editor from './pantallas/Editor'
 import Login from './pantallas/Login'
+import Logros from './pantallas/Logros'
 import NuevaFoto from './pantallas/NuevaFoto'
 import Resultado, { type SesionAnalisis } from './pantallas/Resultado'
 
@@ -119,6 +120,14 @@ export default function App() {
         element={
           <RutaProtegida>
             <DetalleFoto />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/logros"
+        element={
+          <RutaProtegida>
+            <Logros />
           </RutaProtegida>
         }
       />

@@ -64,6 +64,9 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
           <Link to="/coleccion" className="btn-chip enlace-chip">
             Mi colección
           </Link>
+          <Link to="/logros" className="btn-chip enlace-chip">
+            Logros
+          </Link>
           {cupo && (
             <span
               className={`insignia-cupo${cupo.restantes === 0 ? ' agotado' : ''}`}
