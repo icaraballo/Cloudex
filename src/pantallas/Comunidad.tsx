@@ -72,18 +72,8 @@ export default function Comunidad() {
   return (
     <main className="pantalla-coleccion">
       <header className="barra-superior">
-        <button
-          type="button"
-          className="btn-texto"
-          onClick={() => navegar('/')}
-        >
-          ← Nueva foto
-        </button>
         <span className="titulo-barra">Comunidad</span>
         <div className="nav-derecha">
-          <Link to="/coleccion" className="btn-texto enlace-texto">
-            Mi colección
-          </Link>
           {perfil?.esAdmin && (
             <Link to="/admin" className="btn-texto enlace-texto">
               Admin

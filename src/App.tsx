@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import BannerAvisos from './componentes/BannerAvisos'
+import BarraInferior from './componentes/BarraInferior'
 import { useAuth } from './lib/authContext'
 import { type FotoProcesada } from './lib/imagen'
 import AdminModeracion from './pantallas/AdminModeracion'
@@ -18,9 +19,11 @@ import Resultado, { type SesionAnalisis } from './pantallas/Resultado'
 function RutaProtegida({
   children,
   permitirSinApodo = false,
+  conBarra = false,
 }: {
   children: ReactNode
   permitirSinApodo?: boolean
+  conBarra?: boolean
 }) {
   const { usuario, perfil, cargando, cargandoPerfil, cerrarSesion } = useAuth()
   if (cargando || (usuario && (cargandoPerfil || !perfil))) {
@@ -63,7 +66,14 @@ function RutaProtegida({
   return (
     <>
       {!permitirSinApodo && <BannerAvisos />}
-      {children}
+      {conBarra ? (
+        <div className="con-barra-inferior">
+          {children}
+          <BarraInferior />
+        </div>
+      ) : (
+        children
+      )}
     </>
   )
 }
@@ -130,7 +140,7 @@ export default function App() {
       <Route
         path="/"
         element={
-          <RutaProtegida>
+          <RutaProtegida conBarra>
             <NuevaFoto onFotoLista={manejarFotoLista} />
           </RutaProtegida>
         }
@@ -161,7 +171,7 @@ export default function App() {
       <Route
         path="/coleccion"
         element={
-          <RutaProtegida>
+          <RutaProtegida conBarra>
             <Coleccion />
           </RutaProtegida>
         }
@@ -177,7 +187,7 @@ export default function App() {
       <Route
         path="/logros"
         element={
-          <RutaProtegida>
+          <RutaProtegida conBarra>
             <Logros />
           </RutaProtegida>
         }
@@ -185,7 +195,7 @@ export default function App() {
       <Route
         path="/comunidad"
         element={
-          <RutaProtegida>
+          <RutaProtegida conBarra>
             <Comunidad />
           </RutaProtegida>
         }

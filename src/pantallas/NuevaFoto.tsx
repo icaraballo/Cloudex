@@ -61,15 +61,6 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
     <main className="pantalla-nueva">
       <nav className="barra-superior" aria-label="Navegación principal">
         <div className="nav-izquierda">
-          <Link to="/comunidad" className="btn-chip enlace-chip">
-            Comunidad
-          </Link>
-          <Link to="/coleccion" className="btn-chip enlace-chip">
-            Mi colección
-          </Link>
-          <Link to="/logros" className="btn-chip enlace-chip">
-            Logros
-          </Link>
           {perfil?.esAdmin && (
             <Link to="/admin" className="btn-chip enlace-chip">
               Admin

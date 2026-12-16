@@ -52,21 +52,8 @@ export default function Coleccion() {
   return (
     <main className="pantalla-coleccion">
       <header className="barra-superior">
-        <button
-          type="button"
-          className="btn-texto"
-          onClick={() => navegar('/')}
-        >
-          ← Nueva foto
-        </button>
         <span className="titulo-barra">Mi colección</span>
         <div className="nav-derecha">
-          <Link to="/comunidad" className="btn-texto enlace-texto">
-            Comunidad
-          </Link>
-          <Link to="/logros" className="btn-texto enlace-texto">
-            Logros
-          </Link>
           <button type="button" className="btn-texto" onClick={manejarSalir}>
             Salir
           </button>

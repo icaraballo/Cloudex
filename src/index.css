@@ -1824,3 +1824,58 @@ b {
   flex-direction: column;
   gap: 6px;
 }
+
+/* ---------- Barra inferior (única navegación entre secciones) ---------- */
+
+.con-barra-inferior > main {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+
+.barra-inferior {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(448px, calc(100% - 28px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: rgba(22, 36, 59, 0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.barra-inferior-item {
+  flex: 1 1 0;
+  min-width: var(--alto-boton);
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--texto-suave);
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.barra-inferior-item.activo {
+  flex: 1.9 1 0;
+  background: var(--acento);
+  color: var(--acento-texto);
+}
+
+.barra-inferior-etiqueta {
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}

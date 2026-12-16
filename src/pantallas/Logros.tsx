@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { listarMiColeccion, type FotoGuardada } from '../lib/coleccion'
 import {
   evaluarLogros,
@@ -18,8 +18,6 @@ function textoProgreso(logro: EstadoLogro): string {
 }
 
 export default function Logros() {
-  const navegar = useNavigate()
-
   const [fotos, setFotos] = useState<FotoGuardada[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -108,17 +106,7 @@ export default function Logros() {
   return (
     <main className="pantalla-logros">
       <header className="barra-superior">
-        <button
-          type="button"
-          className="btn-texto"
-          onClick={() => navegar('/')}
-        >
-          ← Nueva foto
-        </button>
         <span className="titulo-barra">Logros</span>
-        <Link to="/coleccion" className="btn-texto enlace-texto">
-          Colección
-        </Link>
       </header>
 
       {cargando && <p className="estado-centrado">Calculando tus logros…</p>}
