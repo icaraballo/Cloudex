@@ -556,16 +556,6 @@ b {
   margin: 0;
 }
 
-.pantalla-coleccion {
-  max-width: 640px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 10px var(--espacio) 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .estado-vacio {
   margin: auto 0;
   background: var(--superficie);
@@ -583,65 +573,10 @@ b {
   color: var(--texto-suave);
 }
 
-.cuadricula-coleccion {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.tarjeta-miniatura {
-  display: flex;
-  flex-direction: column;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-}
-
-.miniatura-marco {
-  aspect-ratio: 4 / 3;
-  background: #06121f;
-  overflow: hidden;
-}
-
-.miniatura-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .miniatura-placeholder {
   width: 100%;
   height: 100%;
   background: var(--superficie-alta);
-}
-
-.miniatura-info {
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.miniatura-forma {
-  margin: 0;
-  font-size: 0.92rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.miniatura-nube {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--texto-suave);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .btn-borrar-texto {
@@ -743,155 +678,8 @@ b {
 
 /* ---------- Navegación y Pantalla Logros ---------- */
 
-.nav-derecha {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .enlace-texto {
   text-decoration: none;
-}
-
-.pantalla-logros {
-  max-width: 560px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 16px var(--espacio) 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.resumen-logros {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.tarjeta-metrica {
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  padding: 12px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 2px;
-}
-
-.metrica-valor {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--acento);
-}
-
-.metrica-etiqueta {
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-}
-
-.seccion-logros {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.cabecera-seccion-logros {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cabecera-seccion-logros h2 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-
-.contador-seccion {
-  font-size: 0.82rem;
-  color: var(--texto-suave);
-  font-weight: 700;
-}
-
-.cuadricula-album {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.tarjeta-album {
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-}
-
-.tarjeta-album.desbloqueado {
-  border-color: rgba(255, 214, 10, 0.45);
-}
-
-.tarjeta-album.bloqueado {
-  padding: 12px;
-  gap: 6px;
-  opacity: 0.72;
-}
-
-.album-miniatura-marco {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: var(--superficie-alta);
-  overflow: hidden;
-}
-
-.album-miniatura-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.album-contador {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  background: rgba(11, 31, 51, 0.85);
-  color: var(--acento);
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-}
-
-.album-info {
-  padding: 8px 10px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.album-bloqueado-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.album-candado {
-  font-size: 0.85rem;
-  color: var(--texto-suave);
-}
-
-.album-nombre {
-  margin: 0;
-  font-size: 0.92rem;
-  font-weight: 700;
 }
 
 .album-piso {
@@ -900,33 +688,9 @@ b {
   color: var(--texto-suave);
 }
 
-.album-pista {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-  line-height: 1.35;
-}
-
 .filtros-logros {
   display: flex;
   gap: 6px;
-}
-
-.btn-filtro {
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-  cursor: pointer;
-}
-
-.btn-filtro.activo {
-  background: var(--acento);
-  border-color: var(--acento);
-  color: var(--acento-texto);
-  font-weight: 700;
 }
 
 .grupos-logros {
@@ -939,34 +703,6 @@ b {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.cabecera-plegable {
-  width: 100%;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  text-align: left;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.cabecera-plegable-grupo {
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-
-.cabecera-plegable-titulo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
 }
 
 .flecha-plegable {
@@ -986,93 +722,6 @@ b {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.tarjeta-logro {
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  padding: 12px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  opacity: 0.78;
-}
-
-.tarjeta-logro.desbloqueado {
-  opacity: 1;
-  border-color: rgba(255, 214, 10, 0.45);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 214, 10, 0.08),
-    var(--superficie)
-  );
-}
-
-.logro-icono {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--superficie-alta);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  flex-shrink: 0;
-}
-
-.logro-cuerpo {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.logro-fila-titulo {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.logro-titulo {
-  margin: 0;
-  font-size: 0.94rem;
-  font-weight: 700;
-}
-
-.logro-estado {
-  font-size: 0.76rem;
-  color: var(--texto-suave);
-  white-space: nowrap;
-}
-
-.logro-estado.ok {
-  color: var(--acento);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.logro-descripcion {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--texto-suave);
-  line-height: 1.35;
-}
-
-.barra-progreso-logro {
-  height: 5px;
-  border-radius: 999px;
-  background: var(--superficie-alta);
-  overflow: hidden;
-  margin-top: 4px;
-}
-
-.barra-progreso-relleno {
-  height: 100%;
-  background: var(--acento);
-  border-radius: 999px;
 }
 
 .estado-vacio-suave {
@@ -1106,19 +755,6 @@ b {
   gap: 8px;
   font-size: 0.86rem;
   line-height: 1.35;
-}
-
-.tarjeta-album-btn {
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-}
-
-.album-resumen-tarjeta {
-  margin: 4px 0 0;
-  font-size: 0.72rem;
-  color: var(--acento);
-  font-weight: 700;
 }
 
 .modal-fondo {
@@ -1360,135 +996,7 @@ b {
   border-color: rgba(255, 214, 10, 0.45);
 }
 
-.miniatura-marco {
-  position: relative;
-}
-
-.insignia-miniatura-publica {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  background: rgba(11, 31, 51, 0.88);
-  color: var(--acento);
-  border: 1px solid rgba(255, 214, 10, 0.45);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-}
-
 /* ---------- Fase 3: Feed Comunidad, Votación 0-10, Reportes y Admin ---------- */
-
-.barra-filtros-comunidad {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.grupo-orden {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.btn-chip.activo {
-  background: var(--acento);
-  color: var(--acento-texto);
-  border-color: var(--acento);
-  font-weight: 700;
-}
-
-.selector-filtro {
-  width: 100%;
-  min-height: var(--alto-boton);
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--borde);
-  background: var(--superficie);
-  color: var(--texto);
-  font: inherit;
-  font-size: 0.92rem;
-}
-
-.lista-feed-comunidad {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.tarjeta-feed {
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  overflow: hidden;
-}
-
-.feed-marco {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: var(--superficie-alta);
-  overflow: hidden;
-}
-
-.feed-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.insignia-nota-feed {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background: rgba(11, 31, 51, 0.9);
-  color: var(--acento);
-  border: 1px solid rgba(255, 214, 10, 0.45);
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.feed-info {
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.feed-cabecera-info {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.feed-forma {
-  margin: 0;
-  font-weight: 700;
-  font-size: 1rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.feed-autor {
-  font-size: 0.82rem;
-  color: var(--texto-suave);
-  white-space: nowrap;
-}
-
-.feed-meta {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--texto-suave);
-}
 
 .bloque-reporte {
   display: flex;
@@ -2349,4 +1857,513 @@ span.chip-cristal {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* =====================================================================
+   Fase 4.4 — Mi colección, Logros y Comunidad
+   ===================================================================== */
+
+.pantalla-coleccion,
+.pantalla-logros {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 18px var(--espacio) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cabecera-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--alto-boton);
+}
+
+.titulo-pantalla {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.insignia-contador {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #b9861f;
+}
+
+/* ---------- Mi colección: cuadrícula de 2 columnas, tarjetas inclinadas ---------- */
+
+.cuadricula-coleccion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+  padding: 4px 2px;
+}
+
+.tarjeta-miniatura {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border-radius: var(--radio-tarjeta);
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: inherit;
+  text-decoration: none;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.tarjeta-miniatura:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
+.tarjeta-miniatura:active {
+  transform: rotate(0) scale(0.98);
+}
+
+.miniatura-marco {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--fondo);
+}
+
+.miniatura-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.insignia-miniatura-publica {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.miniatura-info {
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.miniatura-forma {
+  margin: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.miniatura-nube {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Logros: álbum de 3 columnas e insignias ---------- */
+
+.cuadricula-album {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+  padding-top: 6px;
+}
+
+.tarjeta-album {
+  position: relative;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-align: center;
+}
+
+button.tarjeta-album {
+  cursor: pointer;
+}
+
+.tarjeta-album.bloqueado {
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  color: var(--texto-suave);
+}
+
+.album-miniatura-marco {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--fondo);
+}
+
+.album-miniatura-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.album-contador {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.album-nombre {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-album.bloqueado .album-nombre {
+  font-weight: 700;
+}
+
+.cabecera-seccion-logros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.cabecera-seccion-logros h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.insignia-racha {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.btn-toggle-todo {
+  margin-left: auto;
+}
+
+.seccion-logros {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filtros-logros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-filtro {
+  min-height: var(--alto-boton);
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-filtro.activo {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--acento-texto);
+}
+
+/* Cabecera de cada bloque: título, contador y barra de progreso */
+.cabecera-plegable {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px;
+  border-radius: var(--radio);
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cabecera-plegable-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.contador-seccion {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cabecera-plegable .barra-progreso-logro {
+  grid-column: 1 / -1;
+}
+
+.barra-progreso-logro {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.barra-progreso-relleno {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--acento);
+}
+
+.barra-progreso-logro.color-0 .barra-progreso-relleno {
+  background: var(--azul);
+}
+
+.barra-progreso-logro.color-1 .barra-progreso-relleno {
+  background: var(--coral);
+}
+
+.barra-progreso-logro.color-2 .barra-progreso-relleno {
+  background: var(--acento);
+}
+
+.tarjeta-logro {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: rgba(22, 36, 59, 0.55);
+  border: 1px solid var(--borde);
+  opacity: 0.85;
+}
+
+.tarjeta-logro.desbloqueado {
+  opacity: 1;
+  background: var(--superficie);
+  border-color: rgba(255, 201, 60, 0.45);
+}
+
+.logro-icono {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--fondo);
+  font-size: 1.3rem;
+  filter: grayscale(0.8);
+}
+
+.tarjeta-logro.desbloqueado .logro-icono {
+  filter: none;
+}
+
+.logro-cuerpo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logro-fila-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.logro-titulo {
+  margin: 0;
+  font-weight: 800;
+}
+
+.logro-estado {
+  flex: 0 0 auto;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.logro-estado.ok {
+  color: var(--acento);
+}
+
+.logro-descripcion {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+}
+
+/* ---------- Comunidad: fotos grandes con etiqueta de cristal ---------- */
+
+.selector-filtro-texto {
+  position: relative;
+  min-width: 0;
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--texto-suave);
+}
+
+.selector-filtro {
+  min-height: var(--alto-boton);
+  width: 100%;
+  max-width: 210px;
+  padding: 0 24px 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: right;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.selector-filtro option {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.selector-filtro-texto .icono {
+  position: absolute;
+  right: 4px;
+  pointer-events: none;
+}
+
+.grupo-orden {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.grupo-orden .btn-chip {
+  flex: 0 0 auto;
+}
+
+.lista-feed-comunidad {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tarjeta-feed {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.feed-marco {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+.feed-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+  max-height: 70dvh;
+  object-fit: cover;
+}
+
+.insignia-nota-feed {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cristal-borde);
+  background: var(--cristal);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--acento);
+  font-weight: 800;
+}
+
+.feed-info {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--cristal-borde);
+  background: var(--cristal);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.feed-textos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.feed-forma {
+  margin: 0;
+  font-family: var(--letra-texto);
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feed-meta {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.feed-autor {
+  font-weight: 800;
 }

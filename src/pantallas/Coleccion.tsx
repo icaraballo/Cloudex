@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ETIQUETAS_TIPO_NUBE } from '../lib/analisis'
-import { useAuth } from '../lib/authContext'
 import { listarMiColeccion, type FotoGuardada } from '../lib/coleccion'
 
 export default function Coleccion() {
   const navegar = useNavigate()
-  const { cerrarSesion } = useAuth()
 
   const [fotos, setFotos] = useState<FotoGuardada[]>([])
   const [cargando, setCargando] = useState(true)
@@ -44,20 +42,15 @@ export default function Coleccion() {
     setIntento((n) => n + 1)
   }
 
-  async function manejarSalir() {
-    await cerrarSesion()
-    navegar('/login', { replace: true })
-  }
-
   return (
     <main className="pantalla-coleccion">
-      <header className="barra-superior">
-        <span className="titulo-barra">Mi colección</span>
-        <div className="nav-derecha">
-          <button type="button" className="btn-texto" onClick={manejarSalir}>
-            Salir
-          </button>
-        </div>
+      <header className="cabecera-seccion">
+        <h1 className="titulo-pantalla">Mi colección</h1>
+        {!cargando && !error && fotos.length > 0 && (
+          <span className="insignia-contador">
+            {fotos.length} {fotos.length === 1 ? 'cazada' : 'cazadas'}
+          </span>
+        )}
       </header>
 
       {cargando && <p className="estado-centrado">Cargando tus nubes…</p>}
@@ -113,11 +106,13 @@ export default function Coleccion() {
                   )}
                   {foto.visibilidad === 'publica' &&
                     foto.estadoModeracion === 'activa' && (
-                      <span className="insignia-miniatura-publica">Pública</span>
+                      <span className="insignia-miniatura-publica">
+                        Pública
+                      </span>
                     )}
                 </div>
                 <div className="miniatura-info">
-                  <p className="miniatura-forma">{foto.textoForma}</p>
+                  <h2 className="miniatura-forma">{foto.textoForma}</h2>
                   <p className="miniatura-nube">
                     {nombreNube}
                     {foto.analisis ? ` · ${foto.analisis.notaForma}/10` : ''}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import Icono from '../componentes/Icono'
 import { ETIQUETAS_TIPO_NUBE, type TipoNube } from '../lib/analisis'
-import { useAuth } from '../lib/authContext'
 import {
   listarFeedComunidad,
   type FotoComunidad,
@@ -23,7 +23,6 @@ const GENEROS_FILTRO: readonly TipoNube[] = [
 
 export default function Comunidad() {
   const navegar = useNavigate()
-  const { perfil } = useAuth()
 
   const [orden, setOrden] = useState<OrdenFeed>('recientes')
   const [tipoNube, setTipoNube] = useState<TipoNube | ''>('')
@@ -71,51 +70,45 @@ export default function Comunidad() {
 
   return (
     <main className="pantalla-coleccion">
-      <header className="barra-superior">
-        <span className="titulo-barra">Comunidad</span>
-        <div className="nav-derecha">
-          {perfil?.esAdmin && (
-            <Link to="/admin" className="btn-texto enlace-texto">
-              Admin
-            </Link>
-          )}
-        </div>
+      <header className="cabecera-seccion">
+        <h1 className="titulo-pantalla">Comunidad</h1>
+        <label className="selector-filtro-texto">
+          <span className="oculto-visual">Filtrar por tipo de nube</span>
+          <select
+            className="selector-filtro"
+            value={tipoNube}
+            onChange={(e) => cambiarTipo(e.target.value as TipoNube | '')}
+          >
+            <option value="">Todos los tipos de nube</option>
+            {GENEROS_FILTRO.map((g) => (
+              <option key={g} value={g}>
+                {ETIQUETAS_TIPO_NUBE[g].nombre}
+              </option>
+            ))}
+          </select>
+          <Icono nombre="flechaAbajo" tamano={16} />
+        </label>
       </header>
 
-      <section className="barra-filtros-comunidad" aria-label="Filtros del feed">
-        <div className="grupo-orden" role="group" aria-label="Ordenar por">
-          {(
-            [
-              { valor: 'recientes', etiqueta: 'Recientes' },
-              { valor: 'mejor_valoradas', etiqueta: 'Mejor nota' },
-              { valor: 'mas_votadas', etiqueta: 'Más votadas' },
-            ] as const
-          ).map((op) => (
-            <button
-              key={op.valor}
-              type="button"
-              className={`btn-chip${orden === op.valor ? ' activo' : ''}`}
-              onClick={() => cambiarOrden(op.valor)}
-            >
-              {op.etiqueta}
-            </button>
-          ))}
-        </div>
-
-        <select
-          className="selector-filtro"
-          aria-label="Filtrar por tipo de nube"
-          value={tipoNube}
-          onChange={(e) => cambiarTipo(e.target.value as TipoNube | '')}
-        >
-          <option value="">Todos los tipos de nube</option>
-          {GENEROS_FILTRO.map((g) => (
-            <option key={g} value={g}>
-              {ETIQUETAS_TIPO_NUBE[g].nombre}
-            </option>
-          ))}
-        </select>
-      </section>
+      <div className="grupo-orden" role="group" aria-label="Ordenar por">
+        {(
+          [
+            { valor: 'recientes', etiqueta: 'Recientes' },
+            { valor: 'mejor_valoradas', etiqueta: 'Mejor nota' },
+            { valor: 'mas_votadas', etiqueta: 'Más votadas' },
+          ] as const
+        ).map((op) => (
+          <button
+            key={op.valor}
+            type="button"
+            className={`btn-chip${orden === op.valor ? ' activo' : ''}`}
+            aria-pressed={orden === op.valor}
+            onClick={() => cambiarOrden(op.valor)}
+          >
+            {op.etiqueta}
+          </button>
+        ))}
+      </div>
 
       {cargando && <p className="estado-centrado">Cargando nubes…</p>}
 
@@ -174,21 +167,23 @@ export default function Comunidad() {
                     <div className="miniatura-placeholder" />
                   )}
                   <span className="insignia-nota-feed">
-                    {foto.notaMixta.toFixed(1)}/10
+                    {foto.notaMixta.toFixed(1)}
                   </span>
-                </div>
 
-                <div className="feed-info">
-                  <div className="feed-cabecera-info">
-                    <p className="feed-forma">«{foto.textoForma}»</p>
-                    <span className="feed-autor">@{foto.autorApodo}</span>
+                  <div className="feed-info">
+                    <div className="feed-textos">
+                      <h2 className="feed-forma">«{foto.textoForma}»</h2>
+                      <p className="feed-meta">
+                        <span className="feed-autor">@{foto.autorApodo}</span>
+                        {' · '}
+                        {nombreNube} · IA {foto.notaIA}/10
+                        {foto.totalVotos > 0 && foto.mediaComunidad !== null
+                          ? ` · Comunidad ${foto.mediaComunidad.toFixed(1)} (${foto.totalVotos})`
+                          : ' · Sin votos aún'}
+                      </p>
+                    </div>
+                    <Icono nombre="ojo" />
                   </div>
-                  <p className="feed-meta">
-                    {nombreNube} · IA {foto.notaIA}/10
-                    {foto.totalVotos > 0 && foto.mediaComunidad !== null
-                      ? ` · Comunidad ${foto.mediaComunidad.toFixed(1)} (${foto.totalVotos})`
-                      : ' · Sin votos aún'}
-                  </p>
                 </div>
               </Link>
             )

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import Icono from '../componentes/Icono'
 import { listarMiColeccion, type FotoGuardada } from '../lib/coleccion'
 import {
   evaluarLogros,
@@ -24,7 +25,7 @@ export default function Logros() {
   const [intento, setIntento] = useState(0)
   const [filtro, setFiltro] = useState<FiltroLogros>('todos')
   const [seccionesAbiertas, setSeccionesAbiertas] = useState<Set<string>>(
-    () => new Set(['album']),
+    () => new Set(),
   )
   const [generoAbierto, setGeneroAbierto] = useState<GeneroNubeAlbum | null>(
     null,
@@ -42,10 +43,7 @@ export default function Logros() {
     })
   }
 
-  const todasIdsSecciones = useMemo(
-    () => ['album', ...GRUPOS_LOGROS.map((g) => g.id)],
-    [],
-  )
+  const todasIdsSecciones = useMemo(() => GRUPOS_LOGROS.map((g) => g.id), [])
   const todoAbierto = todasIdsSecciones.every((id) => seccionesAbiertas.has(id))
 
   function alternarTodas() {
@@ -105,8 +103,14 @@ export default function Logros() {
 
   return (
     <main className="pantalla-logros">
-      <header className="barra-superior">
-        <span className="titulo-barra">Logros</span>
+      <header className="cabecera-seccion">
+        <h1 className="titulo-pantalla">Álbum</h1>
+        {!cargando && !error && (
+          <span className="insignia-contador">
+            {evaluacion.resumen.albumDesbloqueados}/
+            {evaluacion.resumen.albumTotal} nubes
+          </span>
+        )}
       </header>
 
       {cargando && <p className="estado-centrado">Calculando tus logros…</p>}
@@ -126,120 +130,62 @@ export default function Logros() {
 
       {!cargando && !error && (
         <>
-          <section className="resumen-logros" aria-label="Resumen de progreso">
-            <div className="tarjeta-metrica">
-              <span className="metrica-valor">
-                {evaluacion.resumen.albumDesbloqueados}/
-                {evaluacion.resumen.albumTotal}
-              </span>
-              <span className="metrica-etiqueta">Tipos de nube</span>
-            </div>
-            <div className="tarjeta-metrica">
-              <span className="metrica-valor">
-                {evaluacion.resumen.desbloqueados}/{evaluacion.resumen.total}
-              </span>
-              <span className="metrica-etiqueta">Logros</span>
-            </div>
-            <div className="tarjeta-metrica">
-              <span className="metrica-valor">
-                {evaluacion.resumen.rachaActual > 0
-                  ? `${evaluacion.resumen.rachaActual} d`
-                  : `${evaluacion.resumen.rachaMaxima} d`}
-              </span>
-              <span className="metrica-etiqueta">
-                {evaluacion.resumen.rachaActual > 0
-                  ? 'Racha actual'
-                  : 'Mejor racha'}
-              </span>
-            </div>
-          </section>
+          <section className="cuadricula-album" aria-label="Álbum de nubes">
+            {evaluacion.album.map((item) => {
+              if (item.desbloqueado && item.mejorFoto) {
+                return (
+                  <button
+                    key={item.tipo}
+                    type="button"
+                    className="tarjeta-album desbloqueado"
+                    aria-label={`${item.nombre}: ${item.cantidad} ${item.cantidad === 1 ? 'foto' : 'fotos'}. Ver comparativa`}
+                    onClick={() => setGeneroAbierto(item.tipo)}
+                  >
+                    <span className="album-miniatura-marco">
+                      {item.mejorFoto.urlFirmada ? (
+                        <img
+                          src={item.mejorFoto.urlFirmada}
+                          alt=""
+                          className="album-miniatura-img"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="miniatura-placeholder" />
+                      )}
+                    </span>
+                    <span className="album-contador">×{item.cantidad}</span>
+                    <span className="album-nombre">{item.nombre}</span>
+                  </button>
+                )
+              }
 
-          <section className="seccion-logros" aria-label="Álbum de nubes">
-            <button
-              type="button"
-              className="cabecera-plegable"
-              aria-expanded={seccionesAbiertas.has('album')}
-              onClick={() => alternarSeccion('album')}
-            >
-              <span className="cabecera-plegable-titulo">
-                <span className="flecha-plegable" aria-hidden="true">
-                  {seccionesAbiertas.has('album') ? '▾' : '▸'}
-                </span>
-                Álbum de los 10 géneros
-              </span>
-              <span className="contador-seccion">
-                {evaluacion.resumen.albumDesbloqueados}/
-                {evaluacion.resumen.albumTotal}
-              </span>
-            </button>
-
-            {seccionesAbiertas.has('album') && (
-              <div className="cuadricula-album">
-                {evaluacion.album.map((item) => {
-                  if (item.desbloqueado && item.mejorFoto) {
-                    return (
-                      <button
-                        key={item.tipo}
-                        type="button"
-                        className="tarjeta-album desbloqueado tarjeta-album-btn"
-                        onClick={() => setGeneroAbierto(item.tipo)}
-                      >
-                        <div className="album-miniatura-marco">
-                          {item.mejorFoto.urlFirmada ? (
-                            <img
-                              src={item.mejorFoto.urlFirmada}
-                              alt={item.nombre}
-                              className="album-miniatura-img"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="miniatura-placeholder" />
-                          )}
-                          <span className="album-contador">
-                            ×{item.cantidad}
-                          </span>
-                        </div>
-                        <div className="album-info">
-                          <p className="album-nombre">{item.nombre}</p>
-                          <p className="album-piso">{item.etiquetaPiso}</p>
-                          {item.mejorNota !== null && (
-                            <p className="album-resumen-tarjeta">
-                              {item.cantidad > 1
-                                ? `Máx. ${item.mejorNota}/10 · Media ${item.notaMedia}`
-                                : `Nota ${item.mejorNota}/10`}
-                              {item.confianzaMedia !== null
-                                ? ` · ${item.confianzaMedia} %`
-                                : ''}
-                            </p>
-                          )}
-                        </div>
-                      </button>
-                    )
-                  }
-
-                  return (
-                    <article
-                      key={item.tipo}
-                      className="tarjeta-album bloqueado"
-                    >
-                      <div className="album-bloqueado-cabecera">
-                        <span className="album-piso">{item.etiquetaPiso}</span>
-                        <span className="album-candado" aria-hidden="true">
-                          ○
-                        </span>
-                      </div>
-                      <p className="album-nombre">{item.nombre}</p>
-                      <p className="album-pista">{item.pista}</p>
-                    </article>
-                  )
-                })}
-              </div>
-            )}
+              return (
+                <article
+                  key={item.tipo}
+                  className="tarjeta-album bloqueado"
+                  title={`${item.etiquetaPiso}: ${item.pista}`}
+                >
+                  <Icono nombre="candado" tamano={18} />
+                  <span className="album-nombre">{item.nombre}</span>
+                  <span className="oculto-visual">
+                    Sin conseguir. {item.etiquetaPiso}: {item.pista}
+                  </span>
+                </article>
+              )
+            })}
           </section>
 
           <section className="seccion-logros" aria-label="Insignias y logros">
             <div className="cabecera-seccion-logros">
-              <h2>Insignias</h2>
+              <h2>
+                Insignias {evaluacion.resumen.desbloqueados}/
+                {evaluacion.resumen.total}
+              </h2>
+              <span className="insignia-racha">
+                {evaluacion.resumen.rachaActual > 0
+                  ? `Racha actual ${evaluacion.resumen.rachaActual} d`
+                  : `Mejor racha ${evaluacion.resumen.rachaMaxima} d`}
+              </span>
               <button
                 type="button"
                 className="btn-texto btn-toggle-todo"
@@ -287,7 +233,7 @@ export default function Logros() {
               </p>
             ) : (
               <div className="grupos-logros">
-                {GRUPOS_LOGROS.map((grupo) => {
+                {GRUPOS_LOGROS.map((grupo, indiceGrupo) => {
                   const delGrupo = logrosFiltrados.filter(
                     (l) => l.grupo === grupo.id,
                   )
@@ -296,6 +242,11 @@ export default function Logros() {
                     (l) => l.desbloqueado,
                   ).length
                   const abierto = seccionesAbiertas.has(grupo.id)
+                  // Coral, azul y amarillo se alternan por bloque
+                  const colorGrupo = `color-${indiceGrupo % 3}`
+                  const porcentajeGrupo = Math.round(
+                    (desbloqueadosGrupo / delGrupo.length) * 100,
+                  )
 
                   return (
                     <div key={grupo.id} className="bloque-grupo-logros">
@@ -313,6 +264,15 @@ export default function Logros() {
                         </span>
                         <span className="contador-seccion">
                           {desbloqueadosGrupo}/{delGrupo.length}
+                        </span>
+                        <span
+                          className={`barra-progreso-logro ${colorGrupo}`}
+                          aria-hidden="true"
+                        >
+                          <span
+                            className="barra-progreso-relleno"
+                            style={{ width: `${porcentajeGrupo}%` }}
+                          />
                         </span>
                       </button>
 
@@ -349,7 +309,7 @@ export default function Logros() {
                                   {!logro.desbloqueado &&
                                     logro.objetivo > 1 && (
                                       <div
-                                        className="barra-progreso-logro"
+                                        className={`barra-progreso-logro ${colorGrupo}`}
                                         aria-hidden="true"
                                       >
                                         <div

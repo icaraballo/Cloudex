@@ -28,9 +28,9 @@ interface TarjetaCasoAdminProps {
 
 function TarjetaCasoAdmin({ caso, onResuelto }: TarjetaCasoAdminProps) {
   const [mostrarDibujo, setMostrarDibujo] = useState(false)
-  const [accionFoto, setAccionFoto] = useState<'aprobar' | 'retirar' | 'sin_cambio'>(
-    caso.estadoModeracion === 'en_revision' ? 'retirar' : 'aprobar',
-  )
+  const [accionFoto, setAccionFoto] = useState<
+    'aprobar' | 'retirar' | 'sin_cambio'
+  >(caso.estadoModeracion === 'en_revision' ? 'retirar' : 'aprobar')
   const [motivoFoto, setMotivoFoto] = useState(caso.motivoRetirada ?? '')
   const [mensajeAviso, setMensajeAviso] = useState('')
   const [accionUsuario, setAccionUsuario] = useState<EstadoCuenta | ''>('')
@@ -102,9 +102,7 @@ function TarjetaCasoAdmin({ caso, onResuelto }: TarjetaCasoAdminProps) {
           <strong>Historial del autor:</strong> estado{' '}
           <strong>{etiquetaEstadoCuenta(caso.autorEstadoCuenta)}</strong> ·{' '}
           {caso.autorFotosRetiradas}{' '}
-          {caso.autorFotosRetiradas === 1
-            ? 'foto retirada'
-            : 'fotos retiradas'}{' '}
+          {caso.autorFotosRetiradas === 1 ? 'foto retirada' : 'fotos retiradas'}{' '}
           · {caso.autorAvisosTotales}{' '}
           {caso.autorAvisosTotales === 1 ? 'aviso enviado' : 'avisos enviados'}
         </p>
@@ -125,8 +123,7 @@ function TarjetaCasoAdmin({ caso, onResuelto }: TarjetaCasoAdminProps) {
               {caso.reportes.map((r) => (
                 <li key={r.id} className="ayuda-campo">
                   <strong>{etiquetaMotivo(r.motivo)}</strong> (@
-                  {r.reportador_apodo})
-                  {r.detalle ? ` — «${r.detalle}»` : ''}
+                  {r.reportador_apodo}){r.detalle ? ` — «${r.detalle}»` : ''}
                 </li>
               ))}
             </ul>
