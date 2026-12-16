@@ -2358,3 +2358,8 @@ button.tarjeta-album {
 .feed-autor {
   font-weight: 800;
 }
+
+.pantalla-admin .grupo-orden {
+  flex-wrap: wrap;
+  overflow: visible;
+}
