@@ -9,6 +9,7 @@ export default function Login() {
   const [enviandoEmail, setEnviandoEmail] = useState(false)
   const [enlaceEnviadoA, setEnlaceEnviadoA] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [mostrarCorreo, setMostrarCorreo] = useState(false)
 
   async function manejarGoogle() {
     setError(null)
@@ -46,18 +47,16 @@ export default function Login() {
     }
   }
 
+  const ocupado = !configurado || enviandoGoogle || enviandoEmail
+
   return (
-    <main className="pantalla-nueva">
-      <header className="cabecera-marca">
+    <main className="pantalla-cielo pantalla-entrar">
+      <header className="entrar-marca">
         <h1>{NOMBRE_APP}</h1>
         <p className="lema">{LEMA_APP}</p>
       </header>
 
-      <section className="tarjeta-subida" aria-label="Iniciar sesión">
-        <p className="subtitulo-paso">
-          Entra para analizar nubes y guardar tu colección privada.
-        </p>
-
+      <section className="panel-inferior" aria-label="Iniciar sesión">
         {!configurado && (
           <p className="mensaje-error" role="alert">
             Falta configurar <code>VITE_SUPABASE_URL</code> y{' '}
@@ -68,15 +67,11 @@ export default function Login() {
         <button
           type="button"
           className="btn-primario"
-          disabled={!configurado || enviandoGoogle || enviandoEmail}
+          disabled={ocupado}
           onClick={manejarGoogle}
         >
           {enviandoGoogle ? 'Abriendo Google…' : 'Entrar con Google'}
         </button>
-
-        <div className="separador-login" aria-hidden="true">
-          <span>o entra con tu correo</span>
-        </div>
 
         {enlaceEnviadoA ? (
           <div className="aviso-exito" role="status">
@@ -93,7 +88,7 @@ export default function Login() {
               Usar otro correo
             </button>
           </div>
-        ) : (
+        ) : mostrarCorreo ? (
           <form className="formulario-login" onSubmit={manejarEmail}>
             <label className="campo">
               <span className="etiqueta">Correo electrónico</span>
@@ -104,22 +99,27 @@ export default function Login() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
                 autoComplete="email"
-                disabled={!configurado || enviandoGoogle || enviandoEmail}
+                autoFocus
+                disabled={ocupado}
               />
             </label>
             <button
               type="submit"
               className="btn-secundario"
-              disabled={
-                !configurado ||
-                enviandoGoogle ||
-                enviandoEmail ||
-                email.trim().length === 0
-              }
+              disabled={ocupado || email.trim().length === 0}
             >
               {enviandoEmail ? 'Enviando enlace…' : 'Enviar enlace de acceso'}
             </button>
           </form>
+        ) : (
+          <button
+            type="button"
+            className="btn-secundario"
+            disabled={ocupado}
+            onClick={() => setMostrarCorreo(true)}
+          >
+            Entrar con mi correo
+          </button>
         )}
 
         {error && (
@@ -127,14 +127,12 @@ export default function Login() {
             {error}
           </p>
         )}
-      </section>
 
-      <footer className="aviso-privacidad">
-        <p>
+        <p className="aviso-privacidad">
           Tus fotos son privadas y solo las ves tú. Quitamos el GPS y los
           metadatos antes de subirlas; para analizarlas se envían a una IA.
         </p>
-      </footer>
+      </section>
     </main>
   )
 }

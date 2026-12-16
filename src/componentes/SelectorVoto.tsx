@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import {
   ESCALA_VOTO_FORMA,
   fraseParaNota,
@@ -45,9 +45,9 @@ export default function SelectorVoto({
   }
 
   return (
-    <section className="tarjeta-resultado" aria-label="Votar esta forma">
+    <section className="selector-voto" aria-label="Votar esta forma">
       <div className="cabecera-tarjeta">
-        <span className="etiqueta-seccion">¿Tú también lo ves?</span>
+        <h2 className="etiqueta-voto">¿Tú también lo ves?</h2>
         {miVotoActual !== null && (
           <span className="insignia-categoria">Tu voto: {miVotoActual}/10</span>
         )}
@@ -59,15 +59,9 @@ export default function SelectorVoto({
         </p>
       ) : (
         <>
-          <div className="visor-frase-voto" role="status" aria-live="polite">
-            <span className="numero-voto-elegido">{seleccion}/10</span>
-            <span className="frase-voto-elegida">
-              {fraseParaNota(seleccion)}
-            </span>
-          </div>
-
+          {/* 11 barras crecientes: se pintan en amarillo hasta la elegida */}
           <div
-            className="cuadricula-notas"
+            className="barras-voto"
             role="radiogroup"
             aria-label="Elige una nota del 0 al 10"
           >
@@ -79,18 +73,28 @@ export default function SelectorVoto({
                   type="button"
                   role="radio"
                   aria-checked={activo}
-                  className={`btn-nota${activo ? ' activo' : ''}`}
+                  aria-label={`${item.nota}: ${item.frase}`}
+                  className={`barra-voto${item.nota <= seleccion ? ' llena' : ''}${activo ? ' activo' : ''}`}
+                  style={
+                    {
+                      '--alto-barra': `${34 + item.nota * 6.6}%`,
+                    } as CSSProperties
+                  }
                   disabled={guardando}
                   onClick={() => {
                     setSeleccion(item.nota)
                     setConfirmado(false)
                   }}
                 >
-                  {item.nota}
+                  <span className="barra-voto-relleno">{item.nota}</span>
                 </button>
               )
             })}
           </div>
+
+          <p className="frase-voto" role="status" aria-live="polite">
+            <strong>{seleccion}</strong> · «{fraseParaNota(seleccion)}»
+          </p>
 
           <button
             type="button"

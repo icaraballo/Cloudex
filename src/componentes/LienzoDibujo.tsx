@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react'
 import { type FotoProcesada } from '../lib/imagen'
+import Icono from './Icono'
 import {
   GROSOR_TRAZO_DEFECTO,
   pintarTrazos,
@@ -278,7 +285,9 @@ export default function LienzoDibujo({
       <div
         ref={contenedorRef}
         className="lienzo-contenedor"
-        style={{ aspectRatio: `${foto.ancho} / ${foto.alto}` }}
+        // La foto se ve entera (contain): el lienzo tiene la proporción real
+        // de la foto, así el trazo se normaliza sobre la foto y no la pantalla
+        style={{ '--proporcion': foto.ancho / foto.alto } as CSSProperties}
       >
         <div
           className="lienzo-escena"
@@ -322,7 +331,7 @@ export default function LienzoDibujo({
           onClick={() => ajustarZoomCentro(-PASO_ZOOM_BOTON)}
           aria-label="Alejar"
         >
-          −
+          <Icono nombre="menos" tamano={18} />
         </button>
         <button
           type="button"
@@ -340,7 +349,7 @@ export default function LienzoDibujo({
           onClick={() => ajustarZoomCentro(PASO_ZOOM_BOTON)}
           aria-label="Acercar"
         >
-          +
+          <Icono nombre="mas" tamano={18} />
         </button>
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { LEMA_APP, LIMITE_DIARIO_POR_DEFECTO, NOMBRE_APP } from '../config/app'
-import { useAuth } from '../lib/authContext'
+import Icono from '../componentes/Icono'
+import MenuApodo from '../componentes/MenuApodo'
+import { LIMITE_DIARIO_POR_DEFECTO, NOMBRE_APP } from '../config/app'
 import { obtenerCupoHoy, type CupoHoy } from '../lib/coleccion'
 import { recodificarFotoSinExif, type FotoProcesada } from '../lib/imagen'
 
@@ -11,13 +12,13 @@ interface NuevaFotoProps {
 
 export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
   const navegar = useNavigate()
-  const { perfil, cerrarSesion } = useAuth()
   const inputCamaraRef = useRef<HTMLInputElement | null>(null)
   const inputGaleriaRef = useRef<HTMLInputElement | null>(null)
 
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [cupo, setCupo] = useState<CupoHoy | null>(null)
+  const [mostrarPrivacidad, setMostrarPrivacidad] = useState(false)
 
   useEffect(() => {
     let activo = true
@@ -56,81 +57,30 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
   }
 
   const cupoAgotado = cupo !== null && cupo.restantes === 0
+  const bloqueado = procesando || cupoAgotado
 
   return (
-    <main className="pantalla-nueva">
-      <nav className="barra-superior" aria-label="Navegación principal">
-        <div className="nav-izquierda">
-          {perfil?.esAdmin && (
-            <Link to="/admin" className="btn-chip enlace-chip">
-              Admin
-            </Link>
-          )}
-          {cupo && (
-            <span
-              className={`insignia-cupo${cupo.restantes === 0 ? ' agotado' : ''}`}
-              title={`Te quedan ${cupo.restantes} de ${cupo.limite} análisis hoy`}
-            >
-              {cupo.restantes}/{cupo.limite} hoy
-            </span>
-          )}
-        </div>
-        <div className="nav-derecha">
-          {perfil?.apodo && (
-            <Link
-              to="/apodo"
-              className="btn-texto enlace-texto"
-              title="Cambiar tu apodo"
-            >
-              @{perfil.apodo}
-            </Link>
-          )}
-          <button
-            type="button"
-            className="btn-texto"
-            onClick={() => {
-              void cerrarSesion().then(() =>
-                navegar('/login', { replace: true }),
-              )
-            }}
+    <main className="pantalla-cielo">
+      <header className="cielo-cabecera">
+        <MenuApodo />
+        {cupo && (
+          <span
+            className={`chip-cristal insignia-cupo${cupo.restantes === 0 ? ' agotado' : ''}`}
+            title={`Te quedan ${cupo.restantes} de ${cupo.limite} análisis hoy`}
           >
-            Salir
-          </button>
-        </div>
-      </nav>
-
-      <header className="cabecera-marca">
-        <h1>{NOMBRE_APP}</h1>
-        <p className="lema">{LEMA_APP}</p>
+            {cupo.restantes}/{cupo.limite} hoy
+          </span>
+        )}
       </header>
 
-      <section className="tarjeta-subida" aria-label="Elegir foto de cielo">
-        <p className="subtitulo-paso">
-          1. Haz una foto al cielo o elige una de tu galería
+      <section className="cielo-centro" aria-label="Elegir foto de cielo">
+        <h1 className="cielo-marca">{NOMBRE_APP}</h1>
+        <p className="cielo-titular">
+          Haz una foto al cielo o elige una de tu galería
         </p>
 
-        <div className="acciones-foto">
-          <button
-            type="button"
-            className="btn-primario"
-            disabled={procesando || cupoAgotado}
-            onClick={() => inputCamaraRef.current?.click()}
-          >
-            {procesando ? 'Preparando foto…' : 'Hacer foto'}
-          </button>
-
-          <button
-            type="button"
-            className="btn-secundario"
-            disabled={procesando || cupoAgotado}
-            onClick={() => inputGaleriaRef.current?.click()}
-          >
-            Elegir de la galería
-          </button>
-        </div>
-
         {cupoAgotado && (
-          <div className="aviso-cupo-agotado" role="status">
+          <div className="aviso-cristal" role="status">
             <p>
               Has llegado a tu límite de {cupo.limite} análisis hoy. ¡Mañana más
               nubes!
@@ -140,6 +90,56 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
             </Link>
           </div>
         )}
+
+        {mostrarPrivacidad && (
+          <div className="aviso-cristal" id="aviso-privacidad" role="note">
+            <p>
+              <strong>Privacidad:</strong> tu foto se re-codifica en tu
+              dispositivo para borrar cualquier dato GPS o metadato EXIF. Cuando
+              la analices, se enviará a la IA únicamente para identificar la
+              nube y tu dibujo.
+            </p>
+          </div>
+        )}
+
+        {error && (
+          <p className="mensaje-error aviso-cristal" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
+
+      <div className="cielo-acciones">
+        <button
+          type="button"
+          className="btn-redondo"
+          aria-label="Elegir de la galería"
+          disabled={bloqueado}
+          onClick={() => inputGaleriaRef.current?.click()}
+        >
+          <Icono nombre="galeria" />
+        </button>
+
+        <button
+          type="button"
+          className={`btn-obturador${procesando ? ' procesando' : ''}`}
+          aria-label={procesando ? 'Preparando foto…' : 'Hacer foto'}
+          disabled={bloqueado}
+          onClick={() => inputCamaraRef.current?.click()}
+        >
+          {procesando && <span className="spinner" aria-hidden="true" />}
+        </button>
+
+        <button
+          type="button"
+          className={`btn-redondo${mostrarPrivacidad ? ' activo' : ''}`}
+          aria-label="Aviso de privacidad"
+          aria-expanded={mostrarPrivacidad}
+          aria-controls="aviso-privacidad"
+          onClick={() => setMostrarPrivacidad((v) => !v)}
+        >
+          <Icono nombre="candado" />
+        </button>
 
         <input
           ref={inputCamaraRef}
@@ -157,21 +157,7 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
           className="oculto"
           onChange={manejarArchivo}
         />
-
-        {error && (
-          <p className="mensaje-error" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
-
-      <footer className="aviso-privacidad">
-        <p>
-          <strong>Privacidad:</strong> tu foto se re-codifica en tu dispositivo
-          para borrar cualquier dato GPS o metadato EXIF. Cuando la analices, se
-          enviará a la IA únicamente para identificar la nube y tu dibujo.
-        </p>
-      </footer>
+      </div>
     </main>
   )
 }

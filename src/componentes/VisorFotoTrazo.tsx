@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { pintarTrazos, type Dibujo } from '../lib/trazo'
 
 export interface ImagenVisor {
@@ -53,7 +53,7 @@ export default function VisorFotoTrazo({
         className="lienzo-contenedor"
         style={
           ancho > 0 && alto > 0
-            ? { aspectRatio: `${ancho} / ${alto}` }
+            ? ({ '--proporcion': ancho / alto } as CSSProperties)
             : undefined
         }
       >

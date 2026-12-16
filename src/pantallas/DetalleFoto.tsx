@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import AnilloNota from '../componentes/AnilloNota'
 import ControlVisibilidad from '../componentes/ControlVisibilidad'
+import FichaNube from '../componentes/FichaNube'
+import Icono from '../componentes/Icono'
 import VisorFotoTrazo from '../componentes/VisorFotoTrazo'
-import {
-  ETIQUETAS_CATEGORIA_FORMA,
-  formatearRasgoEspecial,
-  formatearTituloNube,
-} from '../lib/analisis'
+import { ETIQUETAS_CATEGORIA_FORMA } from '../lib/analisis'
 import {
   eliminarFotoGuardada,
   obtenerDetalleFoto,
@@ -87,7 +86,7 @@ export default function DetalleFoto() {
 
   if (cargando) {
     return (
-      <main className="pantalla-resultado">
+      <main className="pantalla-foto pantalla-resultado">
         <p className="estado-centrado">Cargando foto…</p>
       </main>
     )
@@ -95,14 +94,15 @@ export default function DetalleFoto() {
 
   if (!foto || !foto.urlFirmada) {
     return (
-      <main className="pantalla-resultado">
-        <header className="barra-superior">
+      <main className="pantalla-foto pantalla-resultado">
+        <header className="foto-cabecera foto-cabecera-fija">
           <button
             type="button"
-            className="btn-texto"
+            className="btn-icono"
+            aria-label="Mi colección"
             onClick={() => navegar('/coleccion')}
           >
-            ← Mi colección
+            <Icono nombre="atras" />
           </button>
         </header>
         <div className="bloque-reintentar" role="alert">
@@ -130,158 +130,135 @@ export default function DetalleFoto() {
   const fechaTexto = formatearFecha(foto.creadaEn)
 
   return (
-    <main className="pantalla-resultado">
-      <header className="barra-superior">
-        <button
-          type="button"
-          className="btn-texto"
-          onClick={() => navegar('/coleccion')}
-        >
-          ← Mi colección
-        </button>
-        <span className="titulo-barra">Detalle</span>
-        {analisis?.proveedor === 'mock' && (
-          <span className="insignia-mock">Mock</span>
-        )}
-      </header>
+    <main className="pantalla-foto pantalla-resultado">
+      <section className="foto-escenario foto-escenario-detalle">
+        <VisorFotoTrazo
+          foto={{ url: foto.urlFirmada }}
+          dibujo={foto.trazo}
+          mostrarDibujo={mostrarDibujo}
+          alt={
+            mostrarDibujo
+              ? `Foto de nube con el dibujo de «${foto.textoForma}»`
+              : 'Foto limpia de la nube'
+          }
+        />
+        <header className="foto-cabecera">
+          <button
+            type="button"
+            className="btn-icono"
+            aria-label="Mi colección"
+            onClick={() => navegar('/coleccion')}
+          >
+            <Icono nombre="atras" />
+          </button>
+          {analisis?.proveedor === 'mock' && (
+            <span className="insignia-mock">Mock</span>
+          )}
+          <button
+            type="button"
+            className={`btn-icono${mostrarDibujo ? ' acento' : ''}`}
+            aria-pressed={mostrarDibujo}
+            aria-label={
+              mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'
+            }
+            title={mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'}
+            onClick={() => setMostrarDibujo((v) => !v)}
+          >
+            <Icono nombre={mostrarDibujo ? 'ojoTachado' : 'ojo'} />
+          </button>
+        </header>
+      </section>
 
-      <VisorFotoTrazo
-        foto={{ url: foto.urlFirmada }}
-        dibujo={foto.trazo}
-        mostrarDibujo={mostrarDibujo}
-        alt={
-          mostrarDibujo
-            ? `Foto de nube con el dibujo de «${foto.textoForma}»`
-            : 'Foto limpia de la nube'
-        }
-      />
-
-      <button
-        type="button"
-        className="btn-secundario"
-        aria-pressed={mostrarDibujo}
-        onClick={() => setMostrarDibujo((v) => !v)}
-      >
-        {mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'}
-      </button>
-
-      {analisis && (
-        <>
-          <section className="tarjeta-resultado" aria-label="Tipo de nube">
-            <div className="cabecera-tarjeta">
-              <span className="etiqueta-seccion">Tipo de nube</span>
-              <span className="insignia-porcentaje">
-                {analisis.confianzaNube} %
-              </span>
-            </div>
-
-            <h1 className="titulo-nube">
-              {formatearTituloNube(analisis.tipoNube, analisis.confianzaNube)}
-            </h1>
-
-            {analisis.rasgosEspeciales.length > 0 && (
-              <div className="lista-rasgos" aria-label="Rasgos especiales">
-                {analisis.rasgosEspeciales.map((rasgo) => (
-                  <span key={rasgo} className="insignia-rasgo">
-                    ✦ {formatearRasgoEspecial(rasgo)}
-                  </span>
-                ))}
+      <section className="panel-inferior" aria-label="Detalle de la foto">
+        {analisis ? (
+          <>
+            <div className="cabecera-forma">
+              <div className="cabecera-forma-textos">
+                <span className="etiqueta-seccion">
+                  Tu forma ·{' '}
+                  {ETIQUETAS_CATEGORIA_FORMA[analisis.categoriaForma]}
+                </span>
+                <h1 className="texto-forma-usuario">«{foto.textoForma}»</h1>
               </div>
-            )}
-
-            <p className="texto-comentario">{analisis.comentarioNube}</p>
-          </section>
-
-          <section className="tarjeta-resultado" aria-label="Tu forma">
-            <div className="cabecera-tarjeta">
-              <span className="etiqueta-seccion">Tu forma</span>
-              <span className="insignia-categoria">
-                {ETIQUETAS_CATEGORIA_FORMA[analisis.categoriaForma]}
-              </span>
-            </div>
-
-            <div className="fila-forma">
-              <p className="texto-forma-usuario">«{foto.textoForma}»</p>
-              <span
-                className="nota-forma"
-                aria-label={`Nota ${analisis.notaForma} sobre 10`}
-              >
-                {analisis.notaForma}
-                <span className="nota-sobre">/10</span>
-              </span>
-            </div>
-
-            <div className="barra-nota" aria-hidden="true">
-              <div
-                className="barra-nota-relleno"
-                style={{ width: `${analisis.notaForma * 10}%` }}
+              <AnilloNota
+                nota={analisis.notaForma}
+                etiqueta={`Nota ${analisis.notaForma} sobre 10`}
               />
             </div>
 
             <p className="texto-comentario">{analisis.comentarioForma}</p>
-          </section>
-        </>
-      )}
 
-      <ControlVisibilidad
-        fotoId={foto.id}
-        visibilidad={foto.visibilidad}
-        estadoModeracion={foto.estadoModeracion}
-        motivoRetirada={foto.motivoRetirada}
-        onCambio={(nueva) =>
-          setFoto((anterior) =>
-            anterior ? { ...anterior, visibilidad: nueva } : anterior,
-          )
-        }
-      />
-
-      <p className="meta-contexto">
-        {[fechaTexto, foto.ubicacionTexto, etiquetaMomento]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
-
-      {error && (
-        <p className="mensaje-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      <div className="acciones-resultado">
-        {confirmandoBorrado ? (
-          <div className="confirmacion-borrado">
-            <p className="texto-confirmacion">
-              ¿Seguro que quieres borrar esta foto de tu colección?
-            </p>
-            <div className="botones-confirmacion">
-              <button
-                type="button"
-                className="btn-peligro"
-                disabled={borrando}
-                onClick={manejarBorrar}
-              >
-                {borrando ? 'Borrando…' : 'Sí, borrar'}
-              </button>
-              <button
-                type="button"
-                className="btn-secundario"
-                disabled={borrando}
-                onClick={() => setConfirmandoBorrado(false)}
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
+            <FichaNube
+              tipo={analisis.tipoNube}
+              confianza={analisis.confianzaNube}
+              rasgos={analisis.rasgosEspeciales}
+              comentario={analisis.comentarioNube}
+            />
+          </>
         ) : (
-          <button
-            type="button"
-            className="btn-texto btn-borrar-texto"
-            onClick={() => setConfirmandoBorrado(true)}
-          >
-            Borrar esta foto
-          </button>
+          <h1 className="texto-forma-usuario">«{foto.textoForma}»</h1>
         )}
-      </div>
+
+        <ControlVisibilidad
+          fotoId={foto.id}
+          visibilidad={foto.visibilidad}
+          estadoModeracion={foto.estadoModeracion}
+          motivoRetirada={foto.motivoRetirada}
+          onCambio={(nueva) =>
+            setFoto((anterior) =>
+              anterior ? { ...anterior, visibilidad: nueva } : anterior,
+            )
+          }
+        />
+
+        <p className="meta-contexto">
+          {[fechaTexto, foto.ubicacionTexto, etiquetaMomento]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+
+        {error && (
+          <p className="mensaje-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="acciones-resultado">
+          {confirmandoBorrado ? (
+            <div className="confirmacion-borrado">
+              <p className="texto-confirmacion">
+                ¿Seguro que quieres borrar esta foto de tu colección?
+              </p>
+              <div className="botones-confirmacion">
+                <button
+                  type="button"
+                  className="btn-peligro"
+                  disabled={borrando}
+                  onClick={manejarBorrar}
+                >
+                  {borrando ? 'Borrando…' : 'Sí, borrar'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-secundario"
+                  disabled={borrando}
+                  onClick={() => setConfirmandoBorrado(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn-texto btn-borrar-texto"
+              onClick={() => setConfirmandoBorrado(true)}
+            >
+              Borrar esta foto
+            </button>
+          )}
+        </div>
+      </section>
     </main>
   )
 }

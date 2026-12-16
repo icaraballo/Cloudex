@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import AnilloNota from '../componentes/AnilloNota'
 import ControlVisibilidad from '../componentes/ControlVisibilidad'
+import FichaNube from '../componentes/FichaNube'
+import Icono from '../componentes/Icono'
 import VisorFotoTrazo from '../componentes/VisorFotoTrazo'
 import {
   ETIQUETAS_CATEGORIA_FORMA,
-  formatearRasgoEspecial,
-  formatearTituloNube,
   type ResultadoAnalisis,
 } from '../lib/analisis'
 import { listarMiColeccion, type VisibilidadFoto } from '../lib/coleccion'
@@ -86,233 +87,222 @@ export default function Resultado({ sesion, onNuevaFoto }: ResultadoProps) {
     navegar('/editor')
   }
 
+  const insigniaMock =
+    resultado.proveedor === 'mock' ? (
+      <span className="insignia-mock">Mock</span>
+    ) : null
+
   // Caso 1: rechazo amable («no es cielo»)
   if (!respuesta.es_cielo) {
     return (
-      <main className="pantalla-resultado">
-        <header className="barra-superior">
-          <button type="button" className="btn-texto" onClick={manejarOtraFoto}>
-            ← Nueva foto
-          </button>
-          <span className="titulo-barra">Resultado</span>
-          {resultado.proveedor === 'mock' && (
-            <span className="insignia-mock">Mock</span>
-          )}
-        </header>
+      <main className="pantalla-foto pantalla-resultado">
+        <section className="foto-escenario foto-escenario-detalle">
+          <VisorFotoTrazo
+            foto={foto}
+            dibujo={dibujo}
+            mostrarDibujo={false}
+            alt="Foto analizada"
+          />
+          <header className="foto-cabecera">
+            <button
+              type="button"
+              className="btn-icono"
+              aria-label="Nueva foto"
+              onClick={manejarOtraFoto}
+            >
+              <Icono nombre="atras" />
+            </button>
+            {insigniaMock}
+          </header>
+        </section>
 
-        <VisorFotoTrazo
-          foto={foto}
-          dibujo={dibujo}
-          mostrarDibujo={false}
-          alt="Foto analizada"
-        />
-
-        <section className="tarjeta-rechazo" role="status">
+        <section className="panel-inferior" role="status">
           <h1 className="titulo-rechazo">Esto no parece un cielo 🙂</h1>
           <p className="texto-comentario">{respuesta.motivo_rechazo}</p>
           <p className="nota-rechazo">
             No se ha guardado la foto. Prueba con una imagen en la que se vea el
             cielo o alguna nube.
           </p>
-        </section>
 
-        <div className="acciones-resultado">
-          <button
-            type="button"
-            className="btn-primario"
-            onClick={manejarOtraFoto}
-          >
-            Probar con otra foto
-          </button>
-          <button
-            type="button"
-            className="btn-secundario"
-            onClick={manejarVolverEditor}
-          >
-            Volver al editor
-          </button>
-        </div>
+          <div className="acciones-resultado">
+            <button
+              type="button"
+              className="btn-primario"
+              onClick={manejarOtraFoto}
+            >
+              Probar con otra foto
+            </button>
+            <button
+              type="button"
+              className="btn-secundario"
+              onClick={manejarVolverEditor}
+            >
+              Volver al editor
+            </button>
+          </div>
+        </section>
       </main>
     )
   }
 
   // Caso 2: análisis válido de cielo + nube + forma
   const { nube, forma } = respuesta
-  const tituloNube = formatearTituloNube(nube.tipo, nube.confianza)
   const etiquetaCategoria = ETIQUETAS_CATEGORIA_FORMA[forma.categoria]
   const etiquetaMomento = momentoDia
     ? MOMENTOS_DIA.find((m) => m.valor === momentoDia)?.etiqueta
     : null
 
   return (
-    <main className="pantalla-resultado">
-      <header className="barra-superior">
-        <button type="button" className="btn-texto" onClick={manejarOtraFoto}>
-          ← Nueva foto
-        </button>
-        <span className="titulo-barra">Resultado</span>
-        {resultado.proveedor === 'mock' && (
-          <span className="insignia-mock">Mock</span>
-        )}
-      </header>
-
-      <VisorFotoTrazo
-        foto={foto}
-        dibujo={dibujo}
-        mostrarDibujo={mostrarDibujo}
-        alt={
-          mostrarDibujo
-            ? `Foto de nube con el dibujo de «${textoForma}»`
-            : 'Foto limpia de la nube'
-        }
-      />
-
-      <button
-        type="button"
-        className="btn-secundario"
-        aria-pressed={mostrarDibujo}
-        onClick={() => setMostrarDibujo((v) => !v)}
-      >
-        {mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'}
-      </button>
-
-      <section className="tarjeta-resultado" aria-label="Tipo de nube">
-        <div className="cabecera-tarjeta">
-          <span className="etiqueta-seccion">Tipo de nube</span>
-          <span className="insignia-porcentaje">{nube.confianza} %</span>
-        </div>
-
-        <h1 className="titulo-nube">{tituloNube}</h1>
-
-        {nube.rasgos_especiales.length > 0 && (
-          <div className="lista-rasgos" aria-label="Rasgos especiales">
-            {nube.rasgos_especiales.map((rasgo) => (
-              <span key={rasgo} className="insignia-rasgo">
-                ✦ {formatearRasgoEspecial(rasgo)}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <p className="texto-comentario">{nube.comentario}</p>
+    <main className="pantalla-foto pantalla-resultado">
+      <section className="foto-escenario foto-escenario-detalle">
+        <VisorFotoTrazo
+          foto={foto}
+          dibujo={dibujo}
+          mostrarDibujo={mostrarDibujo}
+          alt={
+            mostrarDibujo
+              ? `Foto de nube con el dibujo de «${textoForma}»`
+              : 'Foto limpia de la nube'
+          }
+        />
+        <header className="foto-cabecera">
+          <button
+            type="button"
+            className="btn-icono"
+            aria-label="Nueva foto"
+            onClick={manejarOtraFoto}
+          >
+            <Icono nombre="atras" />
+          </button>
+          {insigniaMock}
+          <button
+            type="button"
+            className={`btn-icono${mostrarDibujo ? ' acento' : ''}`}
+            aria-pressed={mostrarDibujo}
+            aria-label={
+              mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'
+            }
+            title={mostrarDibujo ? 'Ocultar mi dibujo' : 'Mostrar mi dibujo'}
+            onClick={() => setMostrarDibujo((v) => !v)}
+          >
+            <Icono nombre={mostrarDibujo ? 'ojoTachado' : 'ojo'} />
+          </button>
+        </header>
       </section>
 
-      <section className="tarjeta-resultado" aria-label="Tu forma">
-        <div className="cabecera-tarjeta">
-          <span className="etiqueta-seccion">Tu forma</span>
-          <span className="insignia-categoria">{etiquetaCategoria}</span>
-        </div>
-
-        <div className="fila-forma">
-          <p className="texto-forma-usuario">«{textoForma}»</p>
-          <span
-            className="nota-forma"
-            aria-label={`Nota ${forma.nota} sobre 10`}
-          >
-            {forma.nota}
-            <span className="nota-sobre">/10</span>
-          </span>
-        </div>
-
-        <div className="barra-nota" aria-hidden="true">
-          <div
-            className="barra-nota-relleno"
-            style={{ width: `${forma.nota * 10}%` }}
+      <section className="panel-inferior" aria-label="Resultado del análisis">
+        <div className="cabecera-forma">
+          <div className="cabecera-forma-textos">
+            <span className="etiqueta-seccion">
+              Tu forma · {etiquetaCategoria}
+            </span>
+            <h1 className="texto-forma-usuario">«{textoForma}»</h1>
+          </div>
+          <AnilloNota
+            nota={forma.nota}
+            etiqueta={`Nota ${forma.nota} sobre 10`}
           />
         </div>
 
         <p className="texto-comentario">{forma.comentario}</p>
-      </section>
 
-      {novedades &&
-        (novedades.nuevoGenero || novedades.nuevosLogros.length > 0) && (
-          <section
-            className="tarjeta-novedades-logros"
-            aria-label="Nuevos logros desbloqueados"
-            role="status"
-          >
-            <div className="cabecera-tarjeta">
-              <span className="etiqueta-seccion etiqueta-acento">
-                ¡Logro desbloqueado!
-              </span>
-              <Link to="/logros" className="btn-texto enlace-texto">
-                Ver logros →
-              </Link>
-            </div>
+        <FichaNube
+          tipo={nube.tipo}
+          confianza={nube.confianza}
+          rasgos={nube.rasgos_especiales}
+          comentario={nube.comentario}
+        />
 
-            {novedades.nuevoGenero && (
-              <p className="novedad-genero">
-                ☁️ Nuevo tipo en tu álbum:{' '}
-                <strong>{novedades.nuevoGenero.nombre}</strong>
-              </p>
-            )}
+        {novedades &&
+          (novedades.nuevoGenero || novedades.nuevosLogros.length > 0) && (
+            <section
+              className="aviso-logros"
+              aria-label="Nuevos logros desbloqueados"
+              role="status"
+            >
+              <div className="aviso-logros-cabecera">
+                <span className="etiqueta-acento">
+                  <Icono nombre="logros" tamano={18} /> ¡Logro desbloqueado!
+                </span>
+                <Link to="/logros" className="btn-texto enlace-texto">
+                  Ver logros →
+                </Link>
+              </div>
 
-            {novedades.nuevosLogros.length > 0 && (
-              <ul className="lista-novedades-logros">
-                {novedades.nuevosLogros.map((logro) => (
-                  <li key={logro.id} className="item-novedad-logro">
-                    <span aria-hidden="true">{logro.icono}</span>
-                    <span>
-                      <strong>{logro.titulo}</strong> — {logro.descripcion}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+              {novedades.nuevoGenero && (
+                <p className="novedad-genero">
+                  ☁️ Nuevo tipo en tu álbum:{' '}
+                  <strong>{novedades.nuevoGenero.nombre}</strong>
+                </p>
+              )}
+
+              {novedades.nuevosLogros.length > 0 && (
+                <ul className="lista-novedades-logros">
+                  {novedades.nuevosLogros.map((logro) => (
+                    <li key={logro.id} className="item-novedad-logro">
+                      <span aria-hidden="true">{logro.icono}</span>
+                      <span>
+                        <strong>{logro.titulo}</strong> — {logro.descripcion}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+        {fotoId && (
+          <ControlVisibilidad
+            fotoId={fotoId}
+            visibilidad={visibilidad}
+            onCambio={setVisibilidad}
+          />
         )}
 
-      {fotoId && (
-        <ControlVisibilidad
-          fotoId={fotoId}
-          visibilidad={visibilidad}
-          onCambio={setVisibilidad}
-        />
-      )}
-
-      {(ubicacionTexto || etiquetaMomento) && (
-        <p className="meta-contexto">
-          {[ubicacionTexto, etiquetaMomento].filter(Boolean).join(' · ')}
-        </p>
-      )}
-
-      <p className="meta-proveedor">
-        {fotoId ? 'Guardada en tu colección · ' : ''}
-        {restantesHoy !== null
-          ? restantesHoy === 0
-            ? 'Has agotado tus análisis de hoy · '
-            : restantesHoy === 1
-              ? 'Te queda 1 análisis hoy · '
-              : `Te quedan ${restantesHoy} análisis hoy · `
-          : ''}
-        <code>{resultado.proveedor}</code> (<code>{resultado.modelo}</code>)
-      </p>
-
-      <div className="acciones-resultado">
-        {fotoId && (
+        <div className="acciones-resultado">
+          {fotoId && (
+            <button
+              type="button"
+              className="btn-secundario"
+              onClick={() => navegar('/coleccion')}
+            >
+              Ver mi colección
+            </button>
+          )}
           <button
             type="button"
-            className="btn-primario"
-            onClick={() => navegar('/coleccion')}
+            className={fotoId ? 'btn-secundario' : 'btn-primario'}
+            onClick={manejarOtraFoto}
           >
-            Ver mi colección
+            Analizar otra nube
           </button>
+          <button
+            type="button"
+            className="btn-texto"
+            onClick={manejarVolverEditor}
+          >
+            Volver al editor
+          </button>
+        </div>
+
+        {(ubicacionTexto || etiquetaMomento) && (
+          <p className="meta-contexto">
+            {[ubicacionTexto, etiquetaMomento].filter(Boolean).join(' · ')}
+          </p>
         )}
-        <button
-          type="button"
-          className={fotoId ? 'btn-secundario' : 'btn-primario'}
-          onClick={manejarOtraFoto}
-        >
-          Analizar otra nube
-        </button>
-        <button
-          type="button"
-          className="btn-texto"
-          onClick={manejarVolverEditor}
-        >
-          Volver al editor
-        </button>
-      </div>
+
+        <p className="meta-proveedor">
+          {fotoId ? 'Guardada en tu colección · ' : ''}
+          {restantesHoy !== null
+            ? restantesHoy === 0
+              ? 'Has agotado tus análisis de hoy · '
+              : restantesHoy === 1
+                ? 'Te queda 1 análisis hoy · '
+                : `Te quedan ${restantesHoy} análisis hoy · `
+            : ''}
+          <code>{resultado.proveedor}</code> (<code>{resultado.modelo}</code>)
+        </p>
+      </section>
     </main>
   )
 }

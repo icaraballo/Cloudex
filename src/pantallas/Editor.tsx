@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+import Icono from '../componentes/Icono'
 import LienzoDibujo from '../componentes/LienzoDibujo'
 import { analizarEnServidor } from '../lib/coleccion'
 import { generarFotoConTrazo, type FotoProcesada } from '../lib/imagen'
@@ -117,27 +118,39 @@ export default function Editor({
   }
 
   return (
-    <main className="pantalla-editor">
-      <header className="barra-superior">
-        <button
-          type="button"
-          className="btn-texto"
-          disabled={analizando}
-          onClick={manejarOtraFoto}
-        >
-          ← Otra foto
-        </button>
-        <span className="titulo-barra">Dibuja lo que ves</span>
-      </header>
+    <main className="pantalla-foto pantalla-editor">
+      <section className="foto-escenario">
+        <LienzoDibujo
+          foto={foto}
+          trazos={trazos}
+          colorActual={colorActual}
+          cerrarTrazo={cerrarTrazo}
+          deshabilitado={analizando}
+          onAgregarTrazo={manejarAgregarTrazo}
+        />
 
-      <LienzoDibujo
-        foto={foto}
-        trazos={trazos}
-        colorActual={colorActual}
-        cerrarTrazo={cerrarTrazo}
-        deshabilitado={analizando}
-        onAgregarTrazo={manejarAgregarTrazo}
-      />
+        <header className="foto-cabecera">
+          <button
+            type="button"
+            className="btn-icono"
+            aria-label="Otra foto"
+            disabled={analizando}
+            onClick={manejarOtraFoto}
+          >
+            <Icono nombre="atras" />
+          </button>
+          <span className="chip-cristal titulo-barra">Dibuja lo que ves</span>
+          <button
+            type="button"
+            className="btn-icono"
+            aria-label="Deshacer"
+            disabled={trazos.length === 0 || analizando}
+            onClick={manejarDeshacer}
+          >
+            <Icono nombre="deshacer" />
+          </button>
+        </header>
+      </section>
 
       <section className="herramientas" aria-label="Herramientas de dibujo">
         <div className="paleta" role="radiogroup" aria-label="Color del trazo">
@@ -151,10 +164,11 @@ export default function Editor({
                 aria-checked={seleccionado}
                 aria-label={`Color ${color.nombre}`}
                 className={`color-swatch${seleccionado ? ' seleccionado' : ''}`}
-                style={{ backgroundColor: color.hex }}
                 disabled={analizando}
                 onClick={() => setColorActual(color.hex)}
-              />
+              >
+                <span style={{ backgroundColor: color.hex }} />
+              </button>
             )
           })}
         </div>
@@ -162,63 +176,61 @@ export default function Editor({
         <div className="controles-trazo">
           <button
             type="button"
-            className={`btn-chip${cerrarTrazo ? ' activo' : ''}`}
+            className={`btn-icono${cerrarTrazo ? ' acento' : ''}`}
             aria-pressed={cerrarTrazo}
+            aria-label={`Cerrar trazo: ${cerrarTrazo ? 'Sí' : 'No'}`}
+            title={`Cerrar trazo: ${cerrarTrazo ? 'Sí' : 'No'}`}
             disabled={analizando}
             onClick={() => setCerrarTrazo((v) => !v)}
           >
-            Cerrar trazo: {cerrarTrazo ? 'Sí' : 'No'}
+            <Icono nombre="cerrarTrazo" />
           </button>
-
-          <div className="controles-edicion">
-            <button
-              type="button"
-              className="btn-chip"
-              disabled={trazos.length === 0 || analizando}
-              onClick={manejarDeshacer}
-            >
-              Deshacer
-            </button>
-            <button
-              type="button"
-              className="btn-chip"
-              disabled={trazos.length === 0 || analizando}
-              onClick={manejarBorrarTodo}
-            >
-              Borrar todo
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn-icono"
+            aria-label="Borrar todo"
+            title="Borrar todo"
+            disabled={trazos.length === 0 || analizando}
+            onClick={manejarBorrarTodo}
+          >
+            <Icono nombre="papelera" />
+          </button>
         </div>
       </section>
 
-      <form className="formulario-editor" onSubmit={manejarEnviar}>
-        <label className="campo">
-          <span className="etiqueta">¿Qué ves en esta nube? *</span>
-          <input
-            type="text"
-            value={textoForma}
-            onChange={(e) => setTextoForma(e.target.value)}
-            placeholder="Ej.: un dragón con sombrero"
-            maxLength={120}
-            autoComplete="off"
+      <form className="panel-inferior" onSubmit={manejarEnviar}>
+        <div className="fila-texto-forma">
+          <label className="campo">
+            <span className="etiqueta">¿Qué ves en esta nube? *</span>
+            <input
+              type="text"
+              value={textoForma}
+              onChange={(e) => setTextoForma(e.target.value)}
+              placeholder="Ej.: un dragón con sombrero"
+              maxLength={120}
+              autoComplete="off"
+              disabled={analizando}
+            />
+          </label>
+          <button
+            type="button"
+            className={`btn-icono btn-icono-solido${mostrarOpcionales ? ' acento' : ''}`}
+            aria-expanded={mostrarOpcionales}
+            aria-controls="bloque-opcionales"
+            aria-label={
+              mostrarOpcionales
+                ? 'Ocultar lugar y momento'
+                : 'Añadir lugar o momento del día (opcional)'
+            }
             disabled={analizando}
-          />
-        </label>
-
-        <button
-          type="button"
-          className="btn-desplegar"
-          aria-expanded={mostrarOpcionales}
-          disabled={analizando}
-          onClick={() => setMostrarOpcionales((v) => !v)}
-        >
-          {mostrarOpcionales
-            ? '▾ Ocultar lugar y momento'
-            : '▸ Añadir lugar o momento del día (opcional)'}
-        </button>
+            onClick={() => setMostrarOpcionales((v) => !v)}
+          >
+            <Icono nombre="pin" />
+          </button>
+        </div>
 
         {mostrarOpcionales && (
-          <div className="bloque-opcionales">
+          <div className="bloque-opcionales" id="bloque-opcionales">
             <label className="campo">
               <span className="etiqueta">Lugar (opcional, sin GPS)</span>
               <input

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import BannerAvisos from './componentes/BannerAvisos'
 import BarraInferior from './componentes/BarraInferior'
 import { useAuth } from './lib/authContext'
@@ -80,6 +80,13 @@ function RutaProtegida({
 
 export default function App() {
   const { usuario, cargando } = useAuth()
+  const { pathname } = useLocation()
+
+  // Cada pantalla empieza arriba (si no, Resultado se abre con el scroll
+  // que tenía el Editor y la foto queda fuera de la vista)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   const [fotoActiva, setFotoActiva] = useState<FotoProcesada | null>(null)
   const [sesionAnalisis, setSesionAnalisis] = useState<SesionAnalisis | null>(
     null,
