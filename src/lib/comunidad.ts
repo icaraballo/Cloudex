@@ -1,7 +1,4 @@
-import {
-  type CategoriaForma,
-  type TipoNube,
-} from './analisis'
+import { type CategoriaForma, type TipoNube } from './analisis'
 import { type EstadoCuenta } from './perfil'
 import { obtenerSupabase } from './supabase'
 import { type Dibujo, type MomentoDia } from './trazo'
@@ -9,9 +6,7 @@ import { type Dibujo, type MomentoDia } from './trazo'
 export type OrdenFeed = 'recientes' | 'mejor_valoradas' | 'mas_votadas'
 
 export type MotivoReporte =
-  | 'no_es_nube'
-  | 'contenido_inapropiado'
-  | 'texto_ofensivo'
+  'no_es_nube' | 'contenido_inapropiado' | 'texto_ofensivo'
 
 export const ESCALA_VOTO_FORMA: ReadonlyArray<{
   nota: number
@@ -388,7 +383,9 @@ export async function listarCasosAdmin(): Promise<CasoAdmin[]> {
     .rpc('admin_listar_casos')
 
   if (error) {
-    throw new Error(error.message || 'No se pudo cargar el buzón de moderación.')
+    throw new Error(
+      error.message || 'No se pudo cargar el buzón de moderación.',
+    )
   }
 
   const filas = (data ?? []) as unknown as FilaCasoAdminBD[]

@@ -80,7 +80,10 @@ export async function guardarApodo(apodo: string): Promise<string> {
 
   if (error) {
     const msg = error.message || 'No se pudo guardar tu apodo.'
-    if (msg.toLowerCase().includes('unique') || msg.includes('ya está en uso')) {
+    if (
+      msg.toLowerCase().includes('unique') ||
+      msg.includes('ya está en uso')
+    ) {
       throw new Error('Ese apodo ya está en uso. Prueba con otro.')
     }
     throw new Error(msg)

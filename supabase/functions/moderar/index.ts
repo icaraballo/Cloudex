@@ -183,7 +183,10 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !serviceRoleKey) {
-    return respuestaJson({ error: 'Configuración del servidor incompleta.' }, 500)
+    return respuestaJson(
+      { error: 'Configuración del servidor incompleta.' },
+      500,
+    )
   }
 
   const authHeader = req.headers.get('Authorization')
@@ -202,7 +205,10 @@ Deno.serve(async (req: Request) => {
   } = await supabase.auth.getUser(token)
 
   if (errorAuth || !user) {
-    return respuestaJson({ error: 'Tu sesión no es válida o ha caducado.' }, 401)
+    return respuestaJson(
+      { error: 'Tu sesión no es válida o ha caducado.' },
+      401,
+    )
   }
 
   const body = await req.json().catch(() => null)
@@ -281,7 +287,9 @@ Deno.serve(async (req: Request) => {
   let oculta = false
 
   if (totalPendientes >= UMBRAL_REPORTES_IA && !foto.revisada_ia_en) {
-    const motivosLista = (reportesPendientes ?? []).map((r) => r.motivo as string)
+    const motivosLista = (reportesPendientes ?? []).map(
+      (r) => r.motivo as string,
+    )
     const proveedor = (Deno.env.get('PROVEEDOR_IA') ?? 'mock').toLowerCase()
     const apiKey = Deno.env.get('GEMINI_API_KEY') ?? ''
     const modelo = Deno.env.get('GEMINI_MODELO') ?? MODELO_GEMINI_POR_DEFECTO

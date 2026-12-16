@@ -75,7 +75,7 @@ docs/           documento de diseño y decisiones técnicas
 
 1. **Fase 1 — Versión mínima web (v0.1):** ✅ publicada en <https://cloudex.inigo-caraballo.workers.dev>
 2. **Fase 2 — Logros:** ✅ álbum de los 10 tipos de nube con comparativa, 34 logros plegables y aviso en resultado (v0.2)
-3. **Fase 3 — Diseño visual:** identidad visual y paleta definitiva *(siguiente)*
+3. **Fase 3 — Diseño visual:** identidad visual y paleta definitiva _(siguiente)_
 4. **Fase 4 — Comunidad:** fotos públicas/privadas, feed con revelado del dibujo, votos y moderación
 5. **Fase 5 — App nativa:** empaquetado con Capacitor para tiendas
 
