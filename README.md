@@ -4,7 +4,7 @@ App web (móvil primero) para fotografiar nubes y dibujar encima la forma que ve
 ("un dragón con sombrero"). Una IA con visión dice qué tipo de nube es y si se
 reconoce tu forma. Tú pones la parte creativa; la IA, la técnica.
 
-**Estado:** v0.2 publicada en <https://cloudex.inigo-caraballo.workers.dev> (Cloudflare Workers Static Assets + Supabase Cloud + Gemini Tier 1). Fases 1 y 2 cerradas. Proyecto de portfolio.
+**Estado:** v0.4 publicada en <https://cloudex.inigo-caraballo.workers.dev> (Cloudflare Workers Static Assets + Supabase Cloud + Gemini Tier 1). Fases 1 a 4 cerradas. Proyecto de portfolio.
 
 ## Cómo arrancar en local
 
@@ -75,9 +75,9 @@ docs/           documento de diseño y decisiones técnicas
 
 1. **Fase 1 — Versión mínima web (v0.1):** ✅ publicada en <https://cloudex.inigo-caraballo.workers.dev>
 2. **Fase 2 — Logros:** ✅ álbum de los 10 tipos de nube con comparativa, 34 logros plegables y aviso en resultado (v0.2)
-3. **Fase 3 — Diseño visual:** identidad visual y paleta definitiva _(siguiente)_
-4. **Fase 4 — Comunidad:** fotos públicas/privadas, feed con revelado del dibujo, votos y moderación
-5. **Fase 5 — App nativa:** empaquetado con Capacitor para tiendas
+3. **Fase 3 — Comunidad:** ✅ fotos públicas/privadas, feed con revelado del dibujo, votos 0–10 y moderación (v0.3)
+4. **Fase 4 — Diseño visual:** ✅ paleta oscura, Baloo 2 + Nunito, barra inferior y fotos a pantalla completa (v0.4)
+5. **Fase 5 — App nativa:** empaquetado con Capacitor para tiendas _(siguiente)_
 
 ## Documentación
 
