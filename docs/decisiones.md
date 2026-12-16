@@ -101,7 +101,7 @@ tabla `uso_diario`.
 
 **`gemini-3.5-flash-lite` elegido como modelo por defecto (configurable con `GEMINI_MODELO`).** Al
 quedar `gemini-2.5-flash` deprecado, se implementa el proveedor `gemini` por REST directo
-(`generativelanguage.googleapis.com`, sin nuevas dependencias) con *Structured Outputs*
+(`generativelanguage.googleapis.com`, sin nuevas dependencias) con _Structured Outputs_
 (`responseSchema`), `thinkingLevel: "LOW"`, validación `zod` + reintento. Tras probar
 `gemini-3.5-flash-lite`, `gemini-3.8-flash` y `gemini-4-hydrogen` en móvil, se elige
 `gemini-3.5-flash-lite` por latencia (2–4 s frente a > 25 s en los otros en Free tier), estabilidad
@@ -131,13 +131,44 @@ de datos.
 
 **Cálculo puro en cliente (`src/lib/logros.ts`) sin tablas extra en BD.** Tanto el álbum de los 10 géneros oficiales como los 34 logros (6 bloques: colección, meteorología, creatividad, estilo de dibujo, momentos/viajes/rachas y combinaciones) se derivan directamente de `fotos` + `analisis` ya guardados en Supabase. Así funciona de inmediato con fotos previas, mantiene una sola fuente de verdad (si se borra una foto se recalcula fielmente) y permite detectar novedades exactas tras cada análisis (`detectarNovedadesFoto`) comparando antes/después sin generar URLs firmadas extra (`listarMiColeccion({ conUrls: false })`).
 
+## 16-12-2026 · Fase 4 (Diseño visual v0.4)
+
+**Diseño oscuro «E»: foto a pantalla completa con letra y botones de juego.** La nube y el dibujo
+mandan, sin perder el aire de juego. Paleta en variables de `index.css` (fondo `#0A1526`, superficie
+`#16243B`, acento `#FFC93C` con relieve `0 5px 0 #B9861F`, coral y azul para el progreso, cristal
+sobre foto), letras Baloo 2 800 para títulos y botón principal, Nunito para el resto, botones en
+píldora de 44 px como mínimo e iconos SVG de línea propios (`componentes/Icono.tsx`, sin librería).
+
+**Mi colección y Logros con la disposición de cuadrícula.** Gusta más cómo se ven las fotos:
+2 columnas con tarjetas inclinadas ±1,5° en Mi colección y álbum de 3 columnas en Logros, con los
+bloques de insignias plegables y una barra de progreso por bloque.
+
+**Fotos horizontales con bandas (`object-fit: contain`).** No se corta la nube ni el dibujo. El
+lienzo toma la proporción real de la foto (`--proporcion`) y se ajusta al hueco con `cqw`/`cqh`,
+así el trazo se normaliza sobre el rectángulo de la foto y no sobre la pantalla. Las unidades de
+contenedor solo se resuelven con un alto definido, por eso el marco va con `position: absolute;
+inset: 0` dentro del escenario del Editor. En Resultado y detalles la foto toma su alto natural
+(máximo 66 dvh) y el panel inferior empieza debajo, sin taparla.
+
+**Barra inferior única (`componentes/BarraInferior.tsx`).** La navegación cambiaba en cada pantalla.
+Sale en Inicio, Mi colección, Comunidad y Logros; no en Editor, Resultado ni en los detalles.
+
+**Fuentes instaladas en la app (`@fontsource/baloo-2` y `@fontsource/nunito`), no desde Google
+Fonts.** Sin peticiones a terceros y sirve sin conexión al empaquetar con Capacitor.
+
+**Menú en el apodo (`componentes/MenuApodo.tsx`).** La maqueta no tiene sitio para «Admin» ni
+«Salir»: tocar el apodo abre cambiar apodo, Admin (solo administradores) y cerrar sesión. Es una
+propuesta y se puede cambiar.
+
 ## Dependencias (aprobadas por Iñigo)
 
-| Paquete                 | Para qué                          | Hito | Estado    |
-| ----------------------- | --------------------------------- | ---- | --------- |
-| `react-router`          | Navegar entre las cinco pantallas | 2    | Instalada |
-| `zod`                   | Validar la respuesta de la IA     | 3    | Instalada |
-| `@supabase/supabase-js` | Hablar con Supabase               | 4    | Instalada |
+| Paquete                 | Para qué                           | Hito | Estado    |
+| ----------------------- | ---------------------------------- | ---- | --------- |
+| `react-router`          | Navegar entre las cinco pantallas  | 2    | Instalada |
+| `zod`                   | Validar la respuesta de la IA      | 3    | Instalada |
+| `@supabase/supabase-js` | Hablar con Supabase                | 4    | Instalada |
+| `@fontsource/baloo-2`   | Letra de títulos, sin Google Fonts | F4   | Instalada |
+| `@fontsource/nunito`    | Letra del texto, sin Google Fonts  | F4   | Instalada |
 
 Nada de librerías de dibujo ni de interfaz: el editor va con `<canvas>` propio. `exifr` queda
 descartada: ya no se lee ningún dato de la foto.

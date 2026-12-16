@@ -252,7 +252,7 @@ export default function Logros() {
                     <div key={grupo.id} className="bloque-grupo-logros">
                       <button
                         type="button"
-                        className="cabecera-plegable cabecera-plegable-grupo"
+                        className="cabecera-plegable"
                         aria-expanded={abierto}
                         onClick={() => alternarSeccion(grupo.id)}
                       >

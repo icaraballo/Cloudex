@@ -991,9 +991,9 @@ b {
 }
 
 .insignia-visibilidad.publica {
-  background: rgba(255, 214, 10, 0.16);
+  background: rgba(255, 201, 60, 0.16);
   color: var(--acento);
-  border-color: rgba(255, 214, 10, 0.45);
+  border-color: rgba(255, 201, 60, 0.45);
 }
 
 /* ---------- Fase 3: Feed Comunidad, Votación 0-10, Reportes y Admin ---------- */
@@ -1020,12 +1020,15 @@ b {
 }
 
 .banner-aviso-moderacion {
-  max-width: 560px;
+  position: relative;
+  z-index: 10;
+  width: calc(100% - 2 * var(--espacio));
+  max-width: 528px;
   margin: 12px auto 0;
   padding: 14px 16px;
-  background: rgba(255, 214, 10, 0.12);
-  border: 1px solid rgba(255, 214, 10, 0.45);
-  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid rgba(255, 201, 60, 0.55);
+  border-radius: var(--radio-tarjeta);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2151,18 +2154,6 @@ button.tarjeta-album {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--acento);
-}
-
-.barra-progreso-logro.color-0 .barra-progreso-relleno {
-  background: var(--azul);
-}
-
-.barra-progreso-logro.color-1 .barra-progreso-relleno {
-  background: var(--coral);
-}
-
-.barra-progreso-logro.color-2 .barra-progreso-relleno {
   background: var(--acento);
 }
 
