@@ -301,7 +301,7 @@ export default function AdminModeracion() {
         : retiradas
 
   return (
-    <main className="pantalla-resultado">
+    <main className="pantalla-admin">
       <header className="barra-superior">
         <button
           type="button"

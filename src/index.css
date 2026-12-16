@@ -2339,3 +2339,14 @@ span.chip-cristal {
 .frase-voto strong {
   color: var(--texto);
 }
+
+/* Buzón de admin: misma distribución que antes de la Fase 4 */
+.pantalla-admin {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 10px var(--espacio) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
