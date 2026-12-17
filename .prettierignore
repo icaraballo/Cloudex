@@ -1,3 +1,7 @@
 dist
 node_modules
 docs/cloudex
+
+app-android/www
+app-android/node_modules
+app-android/android

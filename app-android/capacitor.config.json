@@ -1,0 +1,8 @@
+{
+  "appId": "icaraballo.cloudex",
+  "appName": "Cloudex",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14161f"
+  }
+}

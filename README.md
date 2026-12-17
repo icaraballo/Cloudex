@@ -27,6 +27,18 @@ La cámara del móvil exige HTTPS fuera de `localhost`. Para probarlo en un móv
 npx cloudflared tunnel --url http://localhost:5173
 ```
 
+### App de Android (APK)
+
+`app-android/` empaqueta la web con [Capacitor](https://capacitorjs.com/) (id `icaraballo.cloudex`). Necesita Java 21, el Android SDK (plataforma 36) y la clave de firma en `~/Claves_Android/cloudex.properties` (fuera del repo):
+
+```bash
+cd app-android
+npm install   # la primera vez
+npm run apk   # compila la web, la copia y fabrica el APK firmado
+```
+
+Estado: la entrada por correo funciona en teoría; **«Entrar con Google» aún no** (falta el regreso a la app por enlace profundo).
+
 ### Comandos
 
 | Comando                | Qué hace                                                     |
@@ -77,7 +89,7 @@ docs/           documento de diseño y decisiones técnicas
 2. **Fase 2 — Logros:** ✅ álbum de los 10 tipos de nube con comparativa, 34 logros plegables y aviso en resultado (v0.2)
 3. **Fase 3 — Comunidad:** ✅ fotos públicas/privadas, feed con revelado del dibujo, votos 0–10 y moderación (v0.3)
 4. **Fase 4 — Diseño visual:** ✅ paleta oscura, Baloo 2 + Nunito, barra inferior y fotos a pantalla completa (v0.4)
-5. **Fase 5 — App nativa:** empaquetado con Capacitor para tiendas _(siguiente)_
+5. **Fase 5 — App nativa:** empaquetado con Capacitor para tiendas _(en curso: APK de prueba v0.4.0, ver `app-android/`)_
 
 ## Documentación
 

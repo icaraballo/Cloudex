@@ -30,3 +30,7 @@ supabase/.branches
 *.njsproj
 *.sln
 *.sw?
+
+# APK (Capacitor): código generado
+app-android/www
+app-android/node_modules

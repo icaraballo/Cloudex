@@ -1,0 +1,21 @@
+{
+  "name": "cloudex-android",
+  "version": "0.4.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Cloudex como app de Android (Capacitor). La web de la carpeta de arriba es el original: aquí sólo se compila y se empaqueta.",
+  "scripts": {
+    "copiar": "node copiar-web.mjs",
+    "preparar": "node copiar-web.mjs && npx cap sync android",
+    "apk": "node construir.mjs apk",
+    "aab": "node construir.mjs aab"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
+  }
+}
