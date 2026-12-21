@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0b1f33" />
-  <path
-    d="M20 44a10 10 0 0 1-1-19.9A13 13 0 0 1 44 22a11 11 0 0 1 1 22z"
-    fill="#f4f8fc"
-  />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16478f"/><stop offset=".5" stop-color="#3f7fd0"/><stop offset=".82" stop-color="#8e9fd6"/><stop offset="1" stop-color="#ee8f72"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#cielo)"/><g transform="translate(32 33) scale(0.9) translate(-32.5 -27)"><path d="M20 44a10 10 0 0 1-1-19.9A13 13 0 0 1 44 22a11 11 0 0 1 1 22z" fill="#fff"/><g transform="translate(32.5 26.5) rotate(-5) scale(1.17) translate(-32.5 -26.5)"><path d="M20 44a10 10 0 0 1-1-19.9A13 13 0 0 1 44 22a11 11 0 0 1 1 22z" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="93 7" stroke-dashoffset="-4" stroke="#0b1f33" stroke-opacity=".28" stroke-width="5.4"/><path d="M20 44a10 10 0 0 1-1-19.9A13 13 0 0 1 44 22a11 11 0 0 1 1 22z" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="93 7" stroke-dashoffset="-4" stroke="#ffc93c" stroke-width="3.5"/></g></g></svg>
