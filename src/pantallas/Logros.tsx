@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Icono from '../componentes/Icono'
 import { listarMiColeccion, type FotoGuardada } from '../lib/coleccion'
+import { formatearNota } from '../lib/formato'
 import {
   evaluarLogros,
   GRUPOS_LOGROS,
@@ -375,7 +376,7 @@ export default function Logros() {
               <div className="mini-metrica">
                 <span className="mini-metrica-valor">
                   {elementoGeneroAbierto.notaMedia !== null
-                    ? `${elementoGeneroAbierto.notaMedia}/10`
+                    ? `${formatearNota(elementoGeneroAbierto.notaMedia)}/10`
                     : '—'}
                 </span>
                 <span className="mini-metrica-etiqueta">

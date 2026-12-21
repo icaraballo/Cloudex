@@ -1,8 +1,47 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { type Session } from '@supabase/supabase-js'
 import { AuthContext } from './authContext'
+import {
+  abrirNavegadorSistema,
+  cerrarNavegadorSistema,
+  esAppNativa,
+  escucharUrlEntrada,
+  obtenerUrlArranque,
+  URL_RETORNO_AUTH_NATIVO,
+} from './nativo'
 import { obtenerMiPerfil, type PerfilUsuario } from './perfil'
 import { supabase, supabaseConfigurado } from './supabase'
+
+async function completarSesionDesdeUrlNativa(urlCruda: string): Promise<void> {
+  if (!supabase || !urlCruda.startsWith('icaraballo.cloudex://')) return
+
+  await cerrarNavegadorSistema()
+
+  let url: URL
+  try {
+    url = new URL(urlCruda)
+  } catch {
+    return
+  }
+
+  const codigo = url.searchParams.get('code')
+  if (codigo) {
+    await supabase.auth.exchangeCodeForSession(codigo)
+    return
+  }
+
+  const hash = url.hash.startsWith('#') ? url.hash.slice(1) : url.hash
+  if (!hash) return
+  const parametrosHash = new URLSearchParams(hash)
+  const accessToken = parametrosHash.get('access_token')
+  const refreshToken = parametrosHash.get('refresh_token')
+  if (accessToken && refreshToken) {
+    await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    })
+  }
+}
 
 function traducirErrorAuth(
   mensaje: string | undefined,
@@ -76,9 +115,22 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
       setCargando(false)
     })
 
+    let dejarDeEscucharUrl = () => {}
+    if (esAppNativa()) {
+      void obtenerUrlArranque().then((url) => {
+        if (activo && url) {
+          void completarSesionDesdeUrlNativa(url)
+        }
+      })
+      dejarDeEscucharUrl = escucharUrlEntrada((url) => {
+        void completarSesionDesdeUrlNativa(url)
+      })
+    }
+
     return () => {
       activo = false
       subscription.unsubscribe()
+      dejarDeEscucharUrl()
     }
   }, [])
 
@@ -113,6 +165,31 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
     if (!supabase) {
       throw new Error('Supabase no está configurado en .env.')
     }
+    if (esAppNativa()) {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: URL_RETORNO_AUTH_NATIVO,
+          skipBrowserRedirect: true,
+        },
+      })
+      if (error) {
+        throw new Error(
+          traducirErrorAuth(
+            error.message,
+            'No se pudo iniciar sesión con Google. Inténtalo de nuevo.',
+          ),
+        )
+      }
+      if (!data?.url) {
+        throw new Error(
+          'No se pudo abrir la pantalla de acceso con Google. Inténtalo de nuevo.',
+        )
+      }
+      await abrirNavegadorSistema(data.url)
+      return
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -136,7 +213,9 @@ export function ProveedorAuth({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: esAppNativa()
+          ? URL_RETORNO_AUTH_NATIVO
+          : `${window.location.origin}/`,
       },
     })
     if (error) {

@@ -7,6 +7,7 @@ import {
   type FotoComunidad,
   type OrdenFeed,
 } from '../lib/comunidad'
+import { formatearNota } from '../lib/formato'
 
 const GENEROS_FILTRO: readonly TipoNube[] = [
   'cumulo',
@@ -167,7 +168,7 @@ export default function Comunidad() {
                     <div className="miniatura-placeholder" />
                   )}
                   <span className="insignia-nota-feed">
-                    {foto.notaMixta.toFixed(1)}
+                    {formatearNota(foto.notaMixta, true)}
                   </span>
 
                   <div className="feed-info">
@@ -178,7 +179,7 @@ export default function Comunidad() {
                         {' · '}
                         {nombreNube} · IA {foto.notaIA}/10
                         {foto.totalVotos > 0 && foto.mediaComunidad !== null
-                          ? ` · Comunidad ${foto.mediaComunidad.toFixed(1)} (${foto.totalVotos})`
+                          ? ` · Comunidad ${formatearNota(foto.mediaComunidad, true)} (${foto.totalVotos})`
                           : ' · Sin votos aún'}
                       </p>
                     </div>

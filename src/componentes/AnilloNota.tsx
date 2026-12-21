@@ -1,3 +1,5 @@
+import { formatearNota } from '../lib/formato'
+
 interface AnilloNotaProps {
   nota: number
   maximo?: number
@@ -14,7 +16,7 @@ export default function AnilloNota({
   etiqueta,
 }: AnilloNotaProps) {
   const fraccion = Math.min(1, Math.max(0, nota / maximo))
-  const texto = Number.isInteger(nota) ? String(nota) : nota.toFixed(1)
+  const texto = formatearNota(nota)
 
   return (
     <div className="anillo-nota" role="img" aria-label={etiqueta}>

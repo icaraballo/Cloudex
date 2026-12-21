@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { LEMA_APP, NOMBRE_APP } from '../config/app'
 import { useAuth } from '../lib/authContext'
+import { esAppNativa, escucharCierreNavegador } from '../lib/nativo'
 
 export default function Login() {
   const { entrarConGoogle, entrarConEmail, configurado } = useAuth()
@@ -10,6 +11,13 @@ export default function Login() {
   const [enlaceEnviadoA, setEnlaceEnviadoA] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [mostrarCorreo, setMostrarCorreo] = useState(false)
+
+  useEffect(() => {
+    if (!esAppNativa()) return
+    return escucharCierreNavegador(() => {
+      setEnviandoGoogle(false)
+    })
+  }, [])
 
   async function manejarGoogle() {
     setError(null)
@@ -129,7 +137,8 @@ export default function Login() {
         )}
 
         <p className="aviso-privacidad">
-          Tus fotos son privadas y solo las ves tú. Quitamos el GPS y los
+          Tus fotos son privadas por defecto y solo las ves tú, salvo que
+          decidas compartir alguna en la Comunidad. Quitamos el GPS y los
           metadatos antes de subirlas; para analizarlas se envían a una IA.
         </p>
       </section>

@@ -13,6 +13,7 @@ import {
   type FotoComunidad,
   type MotivoReporte,
 } from '../lib/comunidad'
+import { formatearNota } from '../lib/formato'
 import { MOMENTOS_DIA } from '../lib/trazo'
 
 function formatearFecha(iso: string): string {
@@ -209,9 +210,9 @@ export default function DetalleComunidad() {
           </div>
           <span
             className="nota-mixta"
-            aria-label={`Nota mixta ${foto.notaMixta.toFixed(1)} sobre 10`}
+            aria-label={`Nota mixta ${formatearNota(foto.notaMixta, true)} sobre 10`}
           >
-            {foto.notaMixta.toFixed(1)}
+            {formatearNota(foto.notaMixta, true)}
           </span>
         </div>
 
@@ -219,7 +220,7 @@ export default function DetalleComunidad() {
           IA: <strong>{foto.notaIA}/10</strong> · Comunidad:{' '}
           {foto.totalVotos > 0 && foto.mediaComunidad !== null ? (
             <strong>
-              {foto.mediaComunidad.toFixed(1)}/10 ({foto.totalVotos}{' '}
+              {formatearNota(foto.mediaComunidad, true)}/10 ({foto.totalVotos}{' '}
               {foto.totalVotos === 1 ? 'voto' : 'votos'})
             </strong>
           ) : (
