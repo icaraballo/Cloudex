@@ -2363,3 +2363,47 @@ button.tarjeta-album {
   flex-wrap: wrap;
   overflow: visible;
 }
+
+/* Novedades y versión nueva (v0.4.2, pieza común public/avisos-version.js): con el cristal de la
+   app, el amarillo de acento con su relieve y la Baloo 2 de los títulos. */
+:root {
+  --av-fondo: var(--superficie);
+  --av-texto: var(--texto);
+  --av-acento: var(--acento);
+  --av-acento-texto: var(--acento-texto);
+  --av-velo: rgba(5, 12, 24, 0.6);
+  --av-fuente: var(--letra-texto);
+  --av-fuente-titulo: var(--letra-titulo);
+  --av-radio: var(--radio-panel);
+  --av-radio-boton: var(--radio);
+  --av-foco: var(--azul);
+  --av-nuevo: #3fb37f;
+  --av-cambiado: var(--azul);
+  --av-quitado: var(--coral);
+  --av-bloqueo-fondo: var(--fondo);
+  --av-bloqueo-texto: var(--texto);
+}
+.av-bocadillo,
+.av-banda {
+  border: 1px solid var(--cristal-borde);
+}
+.av-pico {
+  border-right: 1px solid var(--cristal-borde);
+  border-bottom: 1px solid var(--cristal-borde);
+}
+.av-titulo {
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.av-boton {
+  box-shadow: var(--relieve-acento);
+  margin-bottom: 5px;
+  min-height: var(--alto-boton);
+}
+.av-banda .av-boton {
+  margin-bottom: 0;
+}
+.av-marca {
+  color: var(--fondo);
+}

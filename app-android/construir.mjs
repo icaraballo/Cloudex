@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const que = process.argv[2];
-// Comprobaciones antes de fabricar (en la carpeta de la web, la de arriba; Cloudex aún no tiene tests).
+// Comprobaciones antes de fabricar (en la carpeta de la web, la de arriba; Cloudex aún no tiene tests de la app; npm test comprueba versión y novedades).
 // Si alguna falla no sale ni APK ni AAB. Para saltarlas en un caso urgente: `npm run apk -- --sin-tests`.
-const PRUEBAS = ['npm run lint'];
+const PRUEBAS = ['npm run lint', 'npm test'];
 const tareas = { apk: 'assembleRelease', aab: 'bundleRelease' };
 if (!tareas[que]) { console.error('Uso: node construir.mjs apk|aab'); process.exit(1); }
 if (!existsSync(join(homedir(), 'Claves_Android', 'cloudex.properties'))) {

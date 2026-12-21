@@ -5,3 +5,6 @@ docs/cloudex
 app-android/www
 app-android/node_modules
 app-android/android
+
+# Pieza común de todas las apps (copia exacta de Vault_Proyectos/Comun/): no se reformatea.
+public/avisos-version.js

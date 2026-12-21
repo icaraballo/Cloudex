@@ -172,3 +172,14 @@ propuesta y se puede cambiar.
 
 Nada de librerías de dibujo ni de interfaz: el editor va con `<canvas>` propio. `exifr` queda
 descartada: ya no se lee ningún dato de la foto.
+
+## Novedades y actualizar desde Play (v0.4.2, 21-12-2026)
+
+Pieza común de todas las apps de Iñigo (`Vault_Proyectos/Comun/avisos-version.js`, explicada en
+`Vault_Proyectos/Avisos-De-Version.md`), copiada tal cual en `public/avisos-version.js` y cargada
+como script suelto antes de la app. Tres cosas: el bocadillo de novedades la primera vez que se abre
+una versión nueva (`src/lib/novedades.ts`), actualizar obligatorio en Android con el diálogo de
+Google Play (plugin `@capawesome/capacitor-app-update` en `app-android/`, aprobado por Iñigo el
+21-12) y, en la web, aviso de «Hay una versión nueva · Recargar» si `/version.json` (lo genera
+`vite.config.ts` en la build) dice una versión más nueva. La versión sale de `package.json`
+(`__VERSION__`). `npm test` (`tools/comprobar-avisos.mjs`) vigila que todo cuadre.
