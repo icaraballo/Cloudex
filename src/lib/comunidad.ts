@@ -1,4 +1,5 @@
 import { type CategoriaForma, type TipoNube } from './analisis'
+import { firmarParaListado } from './miniaturas'
 import { type EstadoCuenta } from './perfil'
 import { obtenerSupabase } from './supabase'
 import { type Dibujo, type MomentoDia } from './trazo'
@@ -144,17 +145,11 @@ export async function listarFeedComunidad(opciones?: {
   const filas = (data ?? []) as unknown as FilaFeedBD[]
   if (filas.length === 0) return []
 
-  const rutas = filas.map((f) => f.ruta_storage)
-  const { data: firmadas } = await supabase.storage
-    .from('fotos')
-    .createSignedUrls(rutas, SEGUNDOS_URL_FIRMADA)
-
-  const mapaUrls = new Map<string, string>()
-  for (const item of firmadas ?? []) {
-    if (item.path && item.signedUrl) {
-      mapaUrls.set(item.path, item.signedUrl)
-    }
-  }
+  const mapaUrls = await firmarParaListado(
+    supabase,
+    filas.map((f) => f.ruta_storage),
+    SEGUNDOS_URL_FIRMADA,
+  )
 
   return filas.map((fila) =>
     mapearFotoComunidad(fila, mapaUrls.get(fila.ruta_storage) ?? null),

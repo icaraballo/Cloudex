@@ -1,0 +1,12 @@
+name = "cloudex-aviso-actividad"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Cada 3 días, a las 10:17 UTC
+[triggers]
+crons = ["17 10 */3 * *"]
+
+# La dirección pública del proyecto no es secreta. La clave anon (también pública,
+# la misma que lleva la web) se pone con `npx wrangler secret put SUPABASE_ANON_KEY`.
+[vars]
+SUPABASE_URL = "https://jxbuedbqosjnqadraymg.supabase.co"

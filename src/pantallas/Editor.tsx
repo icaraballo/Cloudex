@@ -3,7 +3,11 @@ import { Navigate, useNavigate } from 'react-router'
 import Icono from '../componentes/Icono'
 import LienzoDibujo from '../componentes/LienzoDibujo'
 import { analizarEnServidor } from '../lib/coleccion'
-import { generarFotoConTrazo, type FotoProcesada } from '../lib/imagen'
+import {
+  generarFotoConTrazo,
+  generarMiniatura,
+  type FotoProcesada,
+} from '../lib/imagen'
 import {
   COLOR_TRAZO_DEFECTO,
   COLORES_TRAZO,
@@ -76,9 +80,13 @@ export default function Editor({
       // La versión con trazo solo sirve para enviarla a la IA; no se guarda
       URL.revokeObjectURL(fotoConTrazo.url)
 
+      // La miniatura es opcional: si falla, se guarda igualmente la foto grande
+      const fotoMini = await generarMiniatura(foto).catch(() => undefined)
+
       const ubicacionLimpia = ubicacionTexto.trim()
       const { resultado, fotoId, restantesHoy } = await analizarEnServidor({
         fotoLimpia: foto.blob,
+        fotoMini,
         fotoConTrazo: fotoConTrazo.blob,
         dibujo,
         textoForma: textoLimpio,

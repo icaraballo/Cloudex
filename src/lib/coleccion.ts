@@ -5,11 +5,13 @@ import {
   type ResultadoAnalisis,
   type TipoNube,
 } from './analisis'
+import { firmarParaListado, rutaMiniatura } from './miniaturas'
 import { obtenerSupabase } from './supabase'
 import { type Dibujo, type MomentoDia } from './trazo'
 
 export interface EntradaEnvioAnalizar {
   fotoLimpia: Blob
+  fotoMini?: Blob
   fotoConTrazo: Blob
   dibujo: Dibujo
   textoForma: string
@@ -29,6 +31,9 @@ function construirFormDataAnalisis(entrada: EntradaEnvioAnalizar): FormData {
   const formData = new FormData()
   formData.append('foto_limpia', entrada.fotoLimpia, 'foto_limpia.jpg')
   formData.append('foto_con_trazo', entrada.fotoConTrazo, 'foto_con_trazo.jpg')
+  if (entrada.fotoMini) {
+    formData.append('foto_mini', entrada.fotoMini, 'foto_mini.jpg')
+  }
   formData.append('trazo', JSON.stringify(entrada.dibujo))
   formData.append('texto_forma', entrada.textoForma)
   if (entrada.ubicacionTexto) {
@@ -307,17 +312,11 @@ export async function listarMiColeccion(opciones?: {
     return filas.map((fila) => mapearFoto(fila, null))
   }
 
-  const rutas = filas.map((f) => f.ruta_storage)
-  const { data: firmadas } = await supabase.storage
-    .from('fotos')
-    .createSignedUrls(rutas, SEGUNDOS_URL_FIRMADA)
-
-  const mapaUrls = new Map<string, string>()
-  for (const item of firmadas ?? []) {
-    if (item.path && item.signedUrl) {
-      mapaUrls.set(item.path, item.signedUrl)
-    }
-  }
+  const mapaUrls = await firmarParaListado(
+    supabase,
+    filas.map((f) => f.ruta_storage),
+    SEGUNDOS_URL_FIRMADA,
+  )
 
   return filas.map((fila) =>
     mapearFoto(fila, mapaUrls.get(fila.ruta_storage) ?? null),
@@ -400,7 +399,9 @@ export async function eliminarFotoGuardada(
   }
 
   // Limpiar también el archivo en Storage (si falla no bloquea el borrado lógico)
-  await supabase.storage.from('fotos').remove([rutaStorage])
+  await supabase.storage
+    .from('fotos')
+    .remove([rutaStorage, rutaMiniatura(rutaStorage)])
 }
 
 export async function cambiarVisibilidadFoto(

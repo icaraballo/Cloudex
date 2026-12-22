@@ -315,6 +315,7 @@ function responderJson(cuerpo: unknown, estado = 200): Response {
 }
 
 const MAX_BYTES_IMAGEN = 5 * 1024 * 1024
+const MAX_BYTES_MINIATURA = 300 * 1024
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
@@ -367,6 +368,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const fotoLimpia = formData.get('foto_limpia')
   const fotoConTrazo = formData.get('foto_con_trazo')
+  const fotoMini = formData.get('foto_mini')
   const trazoCrudo = formData.get('trazo')
   const textoFormaCrudo = formData.get('texto_forma')
   const ubicacionCruda = formData.get('ubicacion_texto')
@@ -574,6 +576,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     )
   }
 
+  // Miniatura para los listados: opcional; si falla, la foto grande sirve igual
+  const rutaMini = rutaStorage.replace(/\.jpg$/, '_mini.jpg')
+  let miniSubida = false
+  if (
+    fotoMini instanceof Blob &&
+    fotoMini.size > 0 &&
+    fotoMini.size <= MAX_BYTES_MINIATURA
+  ) {
+    const { error: errorMini } = await supabaseAdmin.storage
+      .from('fotos')
+      .upload(rutaMini, await fotoMini.arrayBuffer(), {
+        contentType: 'image/jpeg',
+        upsert: false,
+      })
+    miniSubida = !errorMini
+  }
+  const rutasASubir = miniSubida ? [rutaStorage, rutaMini] : [rutaStorage]
+
   const { error: errorFoto } = await supabaseAdmin
     .schema('cloudex')
     .from('fotos')
@@ -589,7 +609,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     })
 
   if (errorFoto) {
-    await supabaseAdmin.storage.from('fotos').remove([rutaStorage])
+    await supabaseAdmin.storage.from('fotos').remove(rutasASubir)
     return responderJson(
       { error: 'No se pudo guardar la foto en tu colección.' },
       500,
@@ -621,7 +641,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .from('fotos')
       .delete()
       .eq('id', fotoId)
-    await supabaseAdmin.storage.from('fotos').remove([rutaStorage])
+    await supabaseAdmin.storage.from('fotos').remove(rutasASubir)
     return responderJson(
       { error: 'No se pudo guardar el resultado del análisis.' },
       500,

@@ -183,3 +183,22 @@ Google Play (plugin `@capawesome/capacitor-app-update` en `app-android/`, aproba
 21-12) y, en la web, aviso de «Hay una versión nueva · Recargar» si `/version.json` (lo genera
 `vite.config.ts` en la build) dice una versión más nueva. La versión sale de `package.json`
 (`__VERSION__`). `npm test` (`tools/comprobar-avisos.mjs`) vigila que todo cuadre.
+
+## 22-12-2026 · Miniaturas y aviso contra la pausa (v0.4.3, sin cerrar)
+
+**Miniaturas para los listados.** Sobre el plan gratuito de Supabase, lo que se acaba antes no es
+el espacio (1 GB, unas 8.000 fotos de ~120 KB) sino las descargas (5 GB al mes): un listado de 20
+fotos grandes pesa 2,4 MB cada vez que se abre. El editor genera una miniatura (lado mayor 480 px,
+JPEG 0,72, ~25 KB) a partir de la foto limpia y la manda en el campo opcional `foto_mini`; la Edge
+Function `analizar` la guarda como `<usuario>/<id>_mini.jpg` junto a la foto grande. Sin columna
+nueva: la ruta de la miniatura se deduce de `ruta_storage` (`src/lib/miniaturas.ts`). Las listas
+(colección, logros y comunidad) piden la miniatura y, si una foto anterior a la v0.4.3 no la tiene,
+usan la grande; los detalles y el buzón de admin siguen con la grande. Borrar una foto borra las dos.
+La política `storage_fotos_leer_publicas` cubre también la miniatura (migración `20261222000000`).
+Las 12 fotos que ya había no tienen miniatura; se puede hacer un relleno cuando haga falta.
+
+**Aviso contra la pausa por inactividad.** El plan gratuito pausa el proyecto tras 7 días sin uso.
+Un Worker de Cloudflare (`aviso-actividad/`, cada 3 días) llama a `public.latido()`, una función que
+solo devuelve la hora (migración `20261222000001`; en `public` porque el usuario anónimo no tiene
+acceso al esquema `cloudex`). Elegido Cloudflare y no GitHub Actions porque este último desactiva los
+horarios tras 60 días sin cambios en el repo.

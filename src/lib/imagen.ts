@@ -3,6 +3,8 @@ import { type Dibujo, pintarTrazos } from './trazo'
 export const LADO_MAXIMO_PX = 1280
 export const CALIDAD_JPEG_LIMPIA = 0.8
 export const CALIDAD_JPEG_CON_TRAZO = 0.82
+export const LADO_MINIATURA_PX = 480
+export const CALIDAD_JPEG_MINIATURA = 0.72
 
 export interface FotoProcesada {
   blob: Blob
@@ -146,6 +148,30 @@ export async function generarFotoConTrazo(
     alto: foto.alto,
     bytes: blob.size,
   }
+}
+
+/**
+ * Miniatura para los listados (lado mayor 480 px, JPEG 0,72, unos 25 KB).
+ * Parte de la foto ya limpia, así que tampoco lleva EXIF ni GPS.
+ */
+export async function generarMiniatura(foto: FotoProcesada): Promise<Blob> {
+  const img = await cargarImagenFallback(foto.blob)
+  const escala = Math.min(
+    1,
+    LADO_MINIATURA_PX / Math.max(foto.ancho, foto.alto),
+  )
+  const ancho = Math.max(1, Math.round(foto.ancho * escala))
+  const alto = Math.max(1, Math.round(foto.alto * escala))
+
+  const canvas = document.createElement('canvas')
+  canvas.width = ancho
+  canvas.height = alto
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    throw new Error('Tu navegador no soporta el lienzo de imagen.')
+  }
+  ctx.drawImage(img, 0, 0, ancho, alto)
+  return canvasABlob(canvas, CALIDAD_JPEG_MINIATURA)
 }
 
 export function formatearTamanoKb(bytes: number): string {
