@@ -1,5 +1,5 @@
 /**
- * Novedades y versión nueva (v0.4.2). Usa la pieza común public/avisos-version.js (copia de
+ * Novedades y versión nueva (desde la v0.4.2). Usa la pieza común public/avisos-version.js (copia de
  * Vault_Proyectos/Comun/, no se edita aquí), que index.html carga antes que la app:
  * - la primera vez que se abre una versión nueva, un bocadillo con lo que ha cambiado;
  * - en la app de Android, si Play tiene una versión más nueva, hay que actualizar;
@@ -27,6 +27,7 @@ declare global {
 }
 
 export const NOVEDADES: Record<string, string[]> = {
+  '0.4.3': ['~ Las fotos de las listas cargan mucho más rápido.'],
   '0.4.2': [
     '+ Al abrir una versión nueva, aquí verás lo que ha cambiado.',
     '+ La app te avisa cuando hay una versión nueva en Google Play y se actualiza sin salir de ella.',

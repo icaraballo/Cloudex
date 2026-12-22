@@ -184,7 +184,7 @@ Google Play (plugin `@capawesome/capacitor-app-update` en `app-android/`, aproba
 `vite.config.ts` en la build) dice una versión más nueva. La versión sale de `package.json`
 (`__VERSION__`). `npm test` (`tools/comprobar-avisos.mjs`) vigila que todo cuadre.
 
-## 22-12-2026 · Miniaturas y aviso contra la pausa (v0.4.3, sin cerrar)
+## 22-12-2026 · Miniaturas y aviso contra la pausa (v0.4.3)
 
 **Miniaturas para los listados.** Sobre el plan gratuito de Supabase, lo que se acaba antes no es
 el espacio (1 GB, unas 8.000 fotos de ~120 KB) sino las descargas (5 GB al mes): un listado de 20

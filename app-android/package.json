@@ -1,6 +1,6 @@
 {
   "name": "cloudex-android",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "license": "UNLICENSED",
   "description": "Cloudex como app de Android (Capacitor). La web de la carpeta de arriba es el original: aquí sólo se compila y se empaqueta.",
