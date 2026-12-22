@@ -6,7 +6,8 @@ async function latido(env) {
   const respuesta = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/latido`, {
     method: 'POST',
     headers: {
-      apikey: env.SUPABASE_ANON_KEY,
+      // `trim` quita saltos de línea o caracteres invisibles que se cuelan al pegar la clave
+      apikey: env.SUPABASE_ANON_KEY.replace(/[\s﻿]/g, ''),
       'Content-Type': 'application/json',
     },
     body: '{}',
