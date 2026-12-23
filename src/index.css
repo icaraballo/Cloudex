@@ -1409,12 +1409,11 @@ span.chip-cristal {
   color: var(--error);
 }
 
-/* Pie común: Opinar y versión · Privacidad */
+/* Pie común: versión · Privacidad */
 .pie-app {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
   padding: 0 20px;
   color: var(--acento-texto);
   font-size: 0.85rem;
@@ -1425,12 +1424,7 @@ span.chip-cristal {
   min-height: var(--alto-boton);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   color: inherit;
-}
-
-.pie-app .pie-app-opinar {
-  text-decoration: none;
 }
 
 .pantalla-entrar .pie-app {

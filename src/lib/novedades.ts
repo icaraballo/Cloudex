@@ -28,7 +28,6 @@ declare global {
 
 export const NOVEDADES: Record<string, string[]> = {
   '0.5.0': [
-    '+ «Opinar», en la pantalla de inicio: cuéntame qué te parece Cloudex.',
     '+ Página de Privacidad: qué se guarda, quién lo ve y qué se envía a la IA.',
     '+ Ya puedes borrar tu cuenta con todas tus fotos, desde el menú de tu apodo.',
     '+ Nubes de ejemplo que se pueden ver sin registrarse.',

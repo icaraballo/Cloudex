@@ -6,10 +6,6 @@ export const LEMA_APP = 'Fotografía nubes y descubre qué ves en ellas'
 
 // Página estática (public/privacidad.html): sirve igual en la web y en la app.
 export const RUTA_PRIVACIDAD = '/privacidad.html'
-export const CORREO_CONTACTO = 'inigo.caraballo.apps@gmail.com'
-
-// Formulario de Google de «Opinar» (…/viewform, sin parámetros). Vacío: se abre un correo.
-export const FORMULARIO_OPINAR: string = ''
 
 // Debe coincidir con LIMITE_DIARIO de la Edge Function (el servidor manda;
 // este valor solo sirve para enseñar "te quedan X" en la interfaz).

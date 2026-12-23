@@ -203,7 +203,7 @@ solo devuelve la hora (migración `20261222000001`; en `public` porque el usuari
 acceso al esquema `cloudex`). Elegido Cloudflare y no GitHub Actions porque este último desactiva los
 horarios tras 60 días sin cambios en el repo.
 
-## 23-12-2026 · Privacidad, Opinar, borrar cuenta y ejemplos (v0.5.0)
+## 23-12-2026 · Privacidad, borrar cuenta y ejemplos (v0.5.0)
 
 **Política de privacidad en una página estática (`public/privacidad.html`), sin copia dentro de la
 app.** Google Play pide una dirección pública y otra para pedir el borrado sin entrar en la app
@@ -222,5 +222,5 @@ Así no hay que abrir la base de datos a visitantes anónimos ni gastar descarga
 enlace se comparte mucho. Son tres fotos de Iñigo con su análisis real; los dibujos llevan uno de cada
 cuatro puntos y se corrigió una errata de la IA («EMPedrado»).
 
-**«Opinar» con correo de reserva.** El formulario de Google de Cloudex aún no existe. Mientras
-`FORMULARIO_OPINAR` esté vacío, el botón abre un correo con la versión y el dispositivo.
+**«Opinar», aplazado.** Iñigo hará primero los formularios de Google de las apps que no lo tienen;
+cuando exista el de Cloudex, el enlace va en `PieApp`, junto a la versión y «Privacidad».

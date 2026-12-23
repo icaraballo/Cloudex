@@ -77,12 +77,6 @@ docs/           documento de diseño y decisiones técnicas
    - `GEMINI_API_KEY=<clave del proyecto Cloudex en Tier 1 / Cloud Prepay>` y `GEMINI_MODELO=gemini-3.5-flash-lite`.
    - `LIMITE_DIARIO=10` y `LIMITE_GLOBAL_DIARIO=200`.
 
-## Privacidad y datos
-
-- La política está en [`public/privacidad.html`](public/privacidad.html), el único sitio donde se escribe. Si cambia qué se guarda o a quién se envía, hay que cambiarla ahí.
-- «Borrar mi cuenta» llama a la Edge Function `borrar-cuenta`: borra los archivos y el usuario, y el resto cae en cascada.
-- «Opinar» abre el formulario de `FORMULARIO_OPINAR` (`src/config/app.ts`); si está vacío, un correo.
-
 ## Claves y gasto
 
 - No hay claves secretas en el repo. Copia `.env.example` a `.env` y rellénalo.
