@@ -1405,6 +1405,70 @@ span.chip-cristal {
   background: var(--superficie-alta);
 }
 
+.menu-apodo-peligro {
+  color: var(--error);
+}
+
+/* Pie común: Opinar y versión · Privacidad */
+.pie-app {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  color: var(--acento-texto);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.pie-app a {
+  min-height: var(--alto-boton);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+}
+
+.pie-app .pie-app-opinar {
+  text-decoration: none;
+}
+
+.pantalla-entrar .pie-app {
+  padding: 0;
+  margin-bottom: -12px;
+  color: var(--texto-suave);
+}
+
+.enlace-ejemplos {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.pasos-ejemplos,
+.lista-borrado {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.ayuda-campo a {
+  color: var(--texto);
+}
+
+.feed-img-ejemplo {
+  aspect-ratio: 4 / 3;
+}
+
+p.aviso-exito {
+  margin: 0;
+}
+
 /* Entrar */
 .entrar-marca {
   flex: 1 1 auto;

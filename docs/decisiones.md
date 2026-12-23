@@ -202,3 +202,25 @@ Un Worker de Cloudflare (`aviso-actividad/`, cada 3 días) llama a `public.latid
 solo devuelve la hora (migración `20261222000001`; en `public` porque el usuario anónimo no tiene
 acceso al esquema `cloudex`). Elegido Cloudflare y no GitHub Actions porque este último desactiva los
 horarios tras 60 días sin cambios en el repo.
+
+## 23-12-2026 · Privacidad, Opinar, borrar cuenta y ejemplos (v0.5.0)
+
+**Política de privacidad en una página estática (`public/privacidad.html`), sin copia dentro de la
+app.** Google Play pide una dirección pública y otra para pedir el borrado sin entrar en la app
+(`/privacidad.html#borrar-cuenta`). Con una sola página, que sirve igual en la web y empaquetada en
+Android, no hay dos textos que puedan contradecirse.
+
+**Borrar la cuenta con una Edge Function (`borrar-cuenta`).** Borrar un usuario exige la clave de
+servicio, que nunca puede estar en la web. El usuario sale siempre de la sesión, nunca de un
+parámetro. Orden: primero los archivos de `<usuario>/` y después el usuario, porque las tablas caen
+en cascada pero Storage no. Si fallan los archivos, se para con la cuenta viva y se puede repetir;
+al revés quedarían fotos huérfanas. Al terminar, la web se recarga entera (`/login?cuenta=borrada`)
+para no dejar fotos en memoria.
+
+**Ejemplos dentro de la web (`src/lib/ejemplos.ts` y `public/ejemplos/`), no leídos de Supabase.**
+Así no hay que abrir la base de datos a visitantes anónimos ni gastar descargas ni análisis si el
+enlace se comparte mucho. Son tres fotos de Iñigo con su análisis real; los dibujos llevan uno de cada
+cuatro puntos y se corrigió una errata de la IA («EMPedrado»).
+
+**«Opinar» con correo de reserva.** El formulario de Google de Cloudex aún no existe. Mientras
+`FORMULARIO_OPINAR` esté vacío, el botón abre un correo con la versión y el dispositivo.

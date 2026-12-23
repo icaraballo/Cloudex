@@ -2,14 +2,18 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import BannerAvisos from './componentes/BannerAvisos'
 import BarraInferior from './componentes/BarraInferior'
+import { RUTA_PRIVACIDAD } from './config/app'
 import { useAuth } from './lib/authContext'
 import { type FotoProcesada } from './lib/imagen'
 import AdminModeracion from './pantallas/AdminModeracion'
+import BorrarCuenta from './pantallas/BorrarCuenta'
 import Coleccion from './pantallas/Coleccion'
 import Comunidad from './pantallas/Comunidad'
 import DetalleComunidad from './pantallas/DetalleComunidad'
 import DetalleFoto from './pantallas/DetalleFoto'
 import Editor from './pantallas/Editor'
+import DetalleEjemplo from './pantallas/DetalleEjemplo'
+import Ejemplos from './pantallas/Ejemplos'
 import ElegirApodo from './pantallas/ElegirApodo'
 import Login from './pantallas/Login'
 import Logros from './pantallas/Logros'
@@ -47,6 +51,13 @@ function RutaProtegida({
           {perfil.motivoSancion && (
             <p className="ayuda-campo">Motivo: {perfil.motivoSancion}</p>
           )}
+          <p className="ayuda-campo">
+            También puedes{' '}
+            <a href={`${RUTA_PRIVACIDAD}#borrar-cuenta`}>
+              pedir que se borren tus datos
+            </a>
+            .
+          </p>
           <button
             type="button"
             className="btn-secundario"
@@ -144,6 +155,17 @@ export default function App() {
           </RutaProtegida>
         }
       />
+      <Route
+        path="/borrar-cuenta"
+        element={
+          <RutaProtegida permitirSinApodo>
+            <BorrarCuenta />
+          </RutaProtegida>
+        }
+      />
+      {/* Sin registrarse: nubes de muestra que van dentro de la propia web */}
+      <Route path="/ejemplos" element={<Ejemplos />} />
+      <Route path="/ejemplos/:id" element={<DetalleEjemplo />} />
       <Route
         path="/"
         element={

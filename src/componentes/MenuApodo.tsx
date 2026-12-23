@@ -5,7 +5,7 @@ import Icono from './Icono'
 
 /**
  * Chip con el apodo que abre un menú: cambiar apodo, Admin (solo
- * administradores) y cerrar sesión.
+ * administradores), cerrar sesión y borrar la cuenta.
  */
 export default function MenuApodo() {
   const navegar = useNavigate()
@@ -78,6 +78,15 @@ export default function MenuApodo() {
           >
             <Icono nombre="salir" tamano={18} />
             Cerrar sesión
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-apodo-item menu-apodo-peligro"
+            onClick={() => navegar('/borrar-cuenta')}
+          >
+            <Icono nombre="papelera" tamano={18} />
+            Borrar mi cuenta
           </button>
         </div>
       )}

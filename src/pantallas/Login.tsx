@@ -1,10 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import PieApp from '../componentes/PieApp'
 import { LEMA_APP, NOMBRE_APP } from '../config/app'
 import { useAuth } from '../lib/authContext'
 import { esAppNativa, escucharCierreNavegador } from '../lib/nativo'
 
 export default function Login() {
   const { entrarConGoogle, entrarConEmail, configurado } = useAuth()
+  const [parametros] = useSearchParams()
+  const cuentaBorrada = parametros.get('cuenta') === 'borrada'
   const [email, setEmail] = useState('')
   const [enviandoGoogle, setEnviandoGoogle] = useState(false)
   const [enviandoEmail, setEnviandoEmail] = useState(false)
@@ -65,6 +69,13 @@ export default function Login() {
       </header>
 
       <section className="panel-inferior" aria-label="Iniciar sesión">
+        {cuentaBorrada && (
+          <p className="aviso-exito" role="status">
+            Tu cuenta y todo lo que tenía se han borrado. Gracias por haber
+            mirado al cielo con nosotros.
+          </p>
+        )}
+
         {!configurado && (
           <p className="mensaje-error" role="alert">
             Falta configurar <code>VITE_SUPABASE_URL</code> y{' '}
@@ -130,6 +141,10 @@ export default function Login() {
           </button>
         )}
 
+        <Link to="/ejemplos" className="btn-texto enlace-ejemplos">
+          Ver ejemplos sin registrarme →
+        </Link>
+
         {error && (
           <p className="mensaje-error" role="alert">
             {error}
@@ -141,6 +156,8 @@ export default function Login() {
           decidas compartir alguna en la Comunidad. Quitamos el GPS y los
           metadatos antes de subirlas; para analizarlas se envían a una IA.
         </p>
+
+        <PieApp />
       </section>
     </main>
   )

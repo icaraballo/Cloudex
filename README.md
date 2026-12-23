@@ -37,7 +37,7 @@ npm install   # la primera vez
 npm run apk   # compila la web, la copia y fabrica el APK firmado
 ```
 
-Estado: la entrada por correo funciona en teoría; **«Entrar con Google» aún no** (falta el regreso a la app por enlace profundo).
+Estado: la entrada con Google y por correo vuelve a la app por enlace profundo (`icaraballo.cloudex://auth/callback`); falta probarla en un móvil real.
 
 ### Comandos
 
@@ -58,8 +58,8 @@ src/
   componentes/  piezas reutilizables (lienzo con zoom, visor foto + trazo)
   lib/          lógica sin interfaz (trazo, imagen sin EXIF, auth, colección)
 prompts/        borrador de instrucciones del modelo de IA
-supabase/       migraciones SQL (esquema `cloudex` + RLS) y Edge Function `analizar`
-public/         favicon y cabeceras de seguridad (`_headers`) para Cloudflare Pages
+supabase/       migraciones SQL (esquema `cloudex` + RLS) y Edge Functions `analizar`, `moderar` y `borrar-cuenta`
+public/         favicon, cabeceras (`_headers`), política de privacidad y nubes de ejemplo
 docs/           documento de diseño y decisiones técnicas
 ```
 
@@ -76,6 +76,12 @@ docs/           documento de diseño y decisiones técnicas
    - `IA_PROVEEDOR=gemini` (en desarrollo puede usarse `mock` con coste cero).
    - `GEMINI_API_KEY=<clave del proyecto Cloudex en Tier 1 / Cloud Prepay>` y `GEMINI_MODELO=gemini-3.5-flash-lite`.
    - `LIMITE_DIARIO=10` y `LIMITE_GLOBAL_DIARIO=200`.
+
+## Privacidad y datos
+
+- La política está en [`public/privacidad.html`](public/privacidad.html), el único sitio donde se escribe. Si cambia qué se guarda o a quién se envía, hay que cambiarla ahí.
+- «Borrar mi cuenta» llama a la Edge Function `borrar-cuenta`: borra los archivos y el usuario, y el resto cae en cascada.
+- «Opinar» abre el formulario de `FORMULARIO_OPINAR` (`src/config/app.ts`); si está vacío, un correo.
 
 ## Claves y gasto
 

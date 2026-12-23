@@ -9,3 +9,7 @@ max_rows = 1000
 [functions.analizar]
 # La propia función valida la sesión del usuario con `supabase.auth.getUser()`
 verify_jwt = false
+
+[functions.borrar-cuenta]
+# Igual que `analizar`: valida la sesión con `supabase.auth.getUser()`
+verify_jwt = false

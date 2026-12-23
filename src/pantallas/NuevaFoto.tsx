@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Icono from '../componentes/Icono'
 import MenuApodo from '../componentes/MenuApodo'
+import PieApp from '../componentes/PieApp'
 import { LIMITE_DIARIO_POR_DEFECTO, NOMBRE_APP } from '../config/app'
 import { obtenerCupoHoy, type CupoHoy } from '../lib/coleccion'
 import { recodificarFotoSinExif, type FotoProcesada } from '../lib/imagen'
@@ -158,6 +159,8 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
           onChange={manejarArchivo}
         />
       </div>
+
+      <PieApp />
     </main>
   )
 }
