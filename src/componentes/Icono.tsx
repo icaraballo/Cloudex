@@ -16,6 +16,7 @@ const TRAZADOS = {
     'M8 11V8a4 4 0 0 1 8 0v3',
     'M12 15v2',
   ],
+  info: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 11v5', 'M12 7.5h.01'],
   coleccion: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   comunidad: [
     'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',

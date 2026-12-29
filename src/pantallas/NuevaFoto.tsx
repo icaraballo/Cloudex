@@ -95,10 +95,10 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
         {mostrarPrivacidad && (
           <div className="aviso-cristal" id="aviso-privacidad" role="note">
             <p>
-              <strong>Privacidad:</strong> tu foto se re-codifica en tu
-              dispositivo para borrar cualquier dato GPS o metadato EXIF. Cuando
-              la analices, se enviará a la IA únicamente para identificar la
-              nube y tu dibujo.
+              <strong>Privacidad:</strong> antes de salir de tu móvil, a cada
+              foto se le borran siempre el GPS y los demás datos ocultos. Al
+              analizarla, se envía a la IA solo para identificar la nube y tu
+              dibujo.
             </p>
           </div>
         )}
@@ -139,7 +139,7 @@ export default function NuevaFoto({ onFotoLista }: NuevaFotoProps) {
           aria-controls="aviso-privacidad"
           onClick={() => setMostrarPrivacidad((v) => !v)}
         >
-          <Icono nombre="candado" />
+          <Icono nombre="info" />
         </button>
 
         <input
