@@ -20,6 +20,8 @@
   --radio-panel: 28px;
   --alto-boton: 44px;
   --espacio: 16px;
+  /* Hueco de la barra de estado del móvil (Capacitor lo inyecta en WebViews antiguas) */
+  --margen-arriba: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
 
   --letra-titulo: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   --letra-texto: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -66,7 +68,7 @@ textarea {
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 24px var(--espacio);
+  padding: calc(24px + var(--margen-arriba)) var(--espacio) 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1024,7 +1026,7 @@ b {
   z-index: 10;
   width: calc(100% - 2 * var(--espacio));
   max-width: 528px;
-  margin: 12px auto 0;
+  margin: calc(12px + var(--margen-arriba)) auto 0;
   padding: 14px 16px;
   background: var(--superficie);
   border: 1px solid rgba(255, 201, 60, 0.55);
@@ -1253,7 +1255,7 @@ span.chip-cristal {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px;
+  padding: calc(16px + var(--margen-arriba)) 16px 16px;
 }
 
 .cielo-centro {
@@ -1566,7 +1568,7 @@ p.aviso-exito {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 14px;
+  padding: calc(14px + var(--margen-arriba)) 14px 14px;
   pointer-events: none;
 }
 
@@ -1914,7 +1916,7 @@ p.aviso-exito {
   max-width: 560px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 10px var(--espacio) 28px;
+  padding: calc(10px + var(--margen-arriba)) var(--espacio) 28px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1929,7 +1931,7 @@ p.aviso-exito {
   max-width: 560px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 18px var(--espacio) 28px;
+  padding: calc(18px + var(--margen-arriba)) var(--espacio) 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
