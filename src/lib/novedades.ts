@@ -27,6 +27,10 @@ declare global {
 }
 
 export const NOVEDADES: Record<string, string[]> = {
+  '0.5.1': [
+    '~ El candado de Inicio es ahora una «i»: abre el aviso de privacidad.',
+    '~ Los botones de arriba ya no quedan bajo la hora y la batería.',
+  ],
   '0.5.0': [
     '+ Página de Privacidad: qué se guarda, quién lo ve y qué se envía a la IA.',
     '+ Ya puedes borrar tu cuenta con todas tus fotos, desde el menú de tu apodo.',
